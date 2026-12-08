@@ -86,3 +86,11 @@ export const OFFERS = [];
 export const GOLD_RATES = { updated: null, rates: [["24K", null], ["22K", null], ["18K", null]] };
 export const APPOINTMENT_TYPES = ["Bridal consultation", "Family jewellery shopping appointment", "Diamond jewellery consultation", "Custom jewellery consultation", "General showroom visit"];
 export const GALLERY_TEASER = ["gal-1", "gal-3", "gal-2", "gal-4", "gal-5"];
+
+// Hero slideshow (Pexels sample photographs; credits in CREDITS.md). css = per-slide Ken Burns / framing variables.
+export const HERO_SLIDES = [
+  { n: 1, label: "Bridal Jewellery", css: "--kx0:0%;--ky0:0%;--kx1:-1.5%;--ky1:-1%;--to:60% 55%;--opd:28% 50%" },
+  { n: 2, label: "Bridal Jewellery", css: "--kx0:2%;--ky0:0%;--kx1:-2%;--ky1:-1.5%;--to:50% 40%" },
+  { n: 3, label: "Diamond Jewellery", css: "--kx0:-1.5%;--ky0:1%;--kx1:1.5%;--ky1:-1%;--to:62% 55%" },
+  { n: 4, label: "Gold Jewellery", css: "--kx0:1.5%;--ky0:-1%;--kx1:-1.5%;--ky1:1%;--to:55% 55%" },
+];

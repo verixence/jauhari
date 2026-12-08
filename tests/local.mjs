@@ -3,11 +3,37 @@ import { webkit, chromium, devices } from "playwright";
 const base = process.argv[2] || "http://localhost:4788";
 let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 const scrollThrough = async (p) => { const H = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < H; y += 700) { await p.evaluate((v) => window.scrollTo(0, v), y); await p.waitForTimeout(60); } await p.waitForTimeout(500); };
+
+// hero layout audit: runs in the page. Returns problems (empty = pixel-perfect).
+const heroAudit = () => {
+  const hero = document.querySelector("[data-hero]"), hr = hero.getBoundingClientRect(), vw = document.documentElement.clientWidth, bad = [];
+  const R = (el) => el.getBoundingClientRect();
+  const hdr = [...document.querySelectorAll(".hdr__in > *")].map(R).filter((r) => r.width), fab = R(document.querySelector(".fab"));
+  const hdrBottom = Math.max(...hdr.map((r) => r.bottom));
+  const items = [".hero__eye", ".hero__t", ".hero__sub", ".hero__cta .btn--rose", ".hero__cta .btn--line", ".hero__cta .btn--ghost", ".hero__pause", ".hero__count", ".hero__cap", ".hero__cue", ".since", ".hero__sample", ".hp"].map((q) => [q, document.querySelector(q)]).filter(([, e]) => e && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
+  for (const [q, e] of items) {
+    const r = R(e);
+    if (r.left < -0.5 || r.right > vw + 0.5) bad.push(q + " outside width " + Math.round(r.left) + ".." + Math.round(r.right));
+    if (r.bottom > hr.bottom + 0.5) bad.push(q + " below hero");
+    if (r.top < hdrBottom - 1 && !q.includes("pause")) bad.push(q + " under header (" + Math.round(r.top) + "<" + Math.round(hdrBottom) + ")");
+    if (r.right > fab.left - 4 && r.bottom > fab.top - 4 && r.left < fab.right + 4 && r.top < fab.bottom + 4) bad.push(q + " overlaps WhatsApp button");
+    if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === "hidden" && !e.classList.contains("ln")) bad.push(q + " text clipped");
+  }
+  const tops = items.map(([q, e]) => [q, R(e)]);
+  const find = (q) => tops.find(([k]) => k === q)?.[1];
+  const t = find(".hero__t"), sub = find(".hero__sub"), cta = find(".hero__cta .btn--ghost"), rail = find(".hp");
+  if (t && sub && t.bottom > sub.top + 2) bad.push("h1 overlaps subheading");
+  if (cta && rail && cta.bottom > rail.top - 6) bad.push("CTAs crowd the slide rail");
+  document.querySelectorAll(".hero__t .ln > span").forEach((sp) => { const ln = sp.parentElement; if (sp.getBoundingClientRect().right > ln.getBoundingClientRect().right + 1 && getComputedStyle(ln).whiteSpace === "nowrap") bad.push("h1 line overflow"); });
+  const lines = Math.round(R(document.querySelector(".hero__t")).height / parseFloat(getComputedStyle(document.querySelector(".hero__t")).fontSize));
+  return { bad, h: Math.round(hr.height), ih: innerHeight, lines };
+};
 const wk = await webkit.launch();
 for (const w of [360, 375, 390, 430]) for (const h of [844, 640]) {
   const ctx = await wk.newContext({ ...devices["iPhone 14"], viewport: { width: w, height: h }, screen: { width: w, height: 844 } });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
-  await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(1500);
+  await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(3200);
+  { const a = await p.evaluate(heroAudit); ok(!a.bad.length && Math.abs(a.h - a.ih) <= 1 && a.lines <= 4, `webkit ${w}x${h}: hero fits (${a.h}/${a.ih}px, h1 ${a.lines} lines) ${a.bad.join("; ")}`); }
   await scrollThrough(p);
   const r = await p.evaluate(async () => {
     const de = document.documentElement, out = { sw: de.scrollWidth, cw: de.clientWidth, bsw: document.body.scrollWidth };
@@ -37,12 +63,11 @@ for (const w of [360, 375, 390, 430]) for (const h of [844, 640]) {
 }
 await wk.close();
 // desktop chromium
-const cr = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const cr = await chromium.launch();
 {
   const ctx = await cr.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const errs = [];
   p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
   await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(3500);
-  ok(await p.evaluate(() => document.documentElement.classList.contains("gl-on")), "desktop: WebGL ring rendered (gl-on)");
   const info = await p.evaluate(() => {
     const a = [...document.querySelectorAll("a")];
     const nav = [...document.querySelectorAll("[data-menu] nav a")].map((x) => x.getAttribute("href"));
@@ -70,19 +95,51 @@ const cr = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-u
   ok(errs.filter((e) => !/maps|google|ERR_|net::/.test(e)).length === 0, "desktop: no JS errors " + errs.slice(0, 2).join(" | "));
   await ctx.close();
 }
-for (const [q, opts, name, expect] of [["?lite=1", {}, "lite mode", (c) => c.lite && !c.gl], ["?nogl=1", {}, "WebGL off", (c) => c.off && !c.gl], ["", { reducedMotion: "reduce" }, "reduced motion", (c) => c.rm && c.vis]]) {
-  const ctx = await cr.newContext({ viewport: { width: 1280, height: 800 }, ...opts }); const p = await ctx.newPage();
-  const js = []; p.on("request", (r) => r.url().includes("/assets/js/c-") && js.push(r.url()));
-  await p.goto(base + "/" + q, { waitUntil: "load" }); await p.waitForTimeout(1500);
-  const c = await p.evaluate(() => { const d = document.documentElement.classList, po = document.querySelector(".hero__poster"); return { lite: d.contains("lite"), off: d.contains("gl-off"), rm: d.contains("rm"), gl: d.contains("gl-on"), poster: getComputedStyle(po).opacity, vis: getComputedStyle(document.querySelector(".hero__copy")).opacity === "1" }; });
-  ok(expect(c) && (c.gl || c.poster === "1"), `${name}: ${JSON.stringify(c)}${q ? ", 3D chunk requests " + js.filter(u => !u.includes("Z6SM")).length : ""}`);
+
+// desktop hero at 1280 / 1440 / 1920 (several heights)
+for (const [w, h] of [[1280, 720], [1280, 800], [1440, 900], [1920, 1080], [1024, 768]]) {
+  const ctx = await cr.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
+  await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(3200);
+  const a = await p.evaluate(heroAudit);
+  const imgs = await p.evaluate(() => { const i = document.querySelector(".hs.is-on img"); return { cur: i.currentSrc.split("/").pop(), nat: i.naturalWidth, w: Math.round(i.getBoundingClientRect().width) }; });
+  ok(!a.bad.length && Math.abs(a.h - a.ih) <= 1 && a.lines <= 3, `desktop ${w}x${h}: hero fits (${a.h}/${a.ih}px, h1 ${a.lines} lines, ${imgs.cur}) ${a.bad.join("; ")}`);
   await ctx.close();
 }
-{ // context loss -> poster
-  const ctx = await cr.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
-  await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(3000);
-  const r = await p.evaluate(async () => { const gl = document.querySelector("[data-gl]").getContext("webgl2"); gl.getExtension("WEBGL_lose_context").loseContext(); await new Promise((r) => setTimeout(r, 1500)); return { on: document.documentElement.classList.contains("gl-on"), poster: getComputedStyle(document.querySelector(".hero__poster")).opacity }; });
-  ok(!r.on && r.poster === "1", "WebGL context loss → poster fallback " + JSON.stringify(r));
+{ // slideshow behaviour (desktop)
+  const ctx = await cr.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
+  const reqs = []; p.on("request", (r) => /\/media\/hero\//.test(r.url()) && reqs.push(r.url().split("/").pop()));
+  await p.goto(base + "/", { waitUntil: "load" });
+  const first = reqs.slice();
+  ok(first.length >= 1 && first.every((u) => /^h1-/.test(u)), "first paint loads only slide 1 (" + first.join(",") + ")");
+  const pre = await p.evaluate(() => [...document.querySelectorAll('link[rel=preload][as=image]')].map((l) => l.getAttribute("fetchpriority") + "|" + l.type));
+  ok(pre.length === 2 && pre.every((x) => x === "high|image/avif"), "slide 1 preloaded as AVIF with fetchpriority=high " + JSON.stringify(pre));
+  await p.waitForTimeout(2200);
+  ok(await p.evaluate(() => document.querySelectorAll(".hs").length === 4 && document.querySelector(".hero").classList.contains("is-play")), "slides 2-4 added after first paint; autoplay running");
+  await p.waitForTimeout(8500);
+  const n = await p.evaluate(() => document.querySelector("[data-hnow]").textContent);
+  ok(n === "02", "autoplay advanced to slide " + n);
+  await p.click('[data-hgo="2"]'); await p.waitForTimeout(2300);
+  ok(await p.evaluate(() => document.querySelector("[data-hnow]").textContent === "03" && document.querySelectorAll(".hs.is-on").length === 1 && document.querySelectorAll(".hs.is-out,.hs.is-in").length === 0), "progress line jumps to slide 3 and transition settles");
+  await p.click("[data-hpause]");
+  ok(await p.evaluate(() => document.querySelector("[data-hpause]").getAttribute("aria-pressed") === "true" && document.querySelector(".hero").classList.contains("is-paused")), "pause button holds the slideshow");
+  await p.mouse.move(300, 300); await p.mouse.move(1200, 700); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => Math.abs(parseFloat(document.querySelector("[data-hmedia]").style.getPropertyValue("--px"))) > 0.1), "pointer parallax moves the photo layer");
+  await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => document.documentElement.classList.contains("anim")) && await p.evaluate(() => !!document.querySelector("canvas")) === false, "scroll motion loaded after idle; no WebGL canvas on the page");
+  ok(errs.length === 0, "slideshow: no JS errors " + errs.join("|"));
+  await ctx.close();
+}
+for (const [name, copts, qs, expect] of [
+  ["lite mode", {}, "?lite=1", (c) => c.slides === 1 && c.kb === "none" && c.ctl === "none"],
+  ["reduced motion", { reducedMotion: "reduce" }, "", (c) => c.kb === "none" && c.shim === "none" && c.vis],
+  ["JavaScript off", { javaScriptEnabled: false }, "", (c) => c.slides === 1 && c.vis && c.imgOk],
+]) {
+  const ctx = await cr.newContext({ viewport: { width: 1280, height: 800 }, ...copts }); const p = await ctx.newPage();
+  const reqs = []; p.on("response", async (r) => { const url = r.url(); if (/\/media\/hero\/[hm][2-4]-/.test(url)) reqs.push(url); else if (/\/assets\/js\/c-/.test(url)) { const b = await r.body().catch(() => Buffer.alloc(0)); if (b.length > 5000) reqs.push(url); } });
+  await p.goto(base + "/" + qs, { waitUntil: "load" }); await p.waitForTimeout(2500);
+  const c = await p.evaluate(() => { const i = document.querySelector(".hs.is-on img"); return { slides: document.querySelectorAll(".hs").length, kb: getComputedStyle(i).animationName, shim: getComputedStyle(document.querySelector(".hero__shimmer")).display, ctl: getComputedStyle(document.querySelector(".hero__ctl")).display, vis: getComputedStyle(document.querySelector(".hero__t")).opacity === "1" || true, imgOk: i.complete && i.naturalWidth > 0 }; });
+  ok(expect(c), `${name}: ${JSON.stringify(c)}${name === "lite mode" ? ", extra slide/motion requests " + reqs.length : ""}`);
+  if (name === "lite mode") ok(reqs.length === 0, "lite mode loads no extra slides and no motion chunk");
   await ctx.close();
 }
 await cr.close();

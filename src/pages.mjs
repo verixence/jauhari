@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { SITE, BIZ, WA, waLink, NAV, BANNER, COLLECTIONS, SIGNATURE, NEW_ARRIVALS, WHY, OFFERS, GOLD_RATES, APPOINTMENT_TYPES, GALLERY_TEASER } from "./content.mjs";
+import { SITE, BIZ, WA, waLink, NAV, BANNER, COLLECTIONS, SIGNATURE, NEW_ARRIVALS, WHY, OFFERS, GOLD_RATES, APPOINTMENT_TYPES, GALLERY_TEASER, HERO_SLIDES } from "./content.mjs";
 const MAN = JSON.parse(fs.readFileSync("media/img/manifest.json", "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const TC = `<span class="tc" title="To be confirmed before launch">to confirm</span>`;
@@ -18,7 +18,7 @@ const ico = {
 // Original facet motif (drawn for JAUHARI).
 const facet = (cls = "facet") => `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".6"><path d="M100 4 196 100 100 196 4 100Z"/><path d="M100 4 140 100 100 196 60 100Z"/><path d="M4 100h192M52 52l96 96M148 52l-96 96"/><circle cx="100" cy="100" r="40"/></g></svg>`;
 const mark = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 15 14 7h12l6 8-12 18Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 15h24M14 7l6 26 6-26M17 15l3-8 3 8" fill="none" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/></svg>`;
-const head = ({ title, desc, path = "/", noindex }) => `<!doctype html>
+const head = ({ title, desc, path = "/", noindex, preload = "" }) => `<!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
@@ -28,9 +28,9 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}
 <meta name="theme-color" content="#0b0a0d">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JAUHARI Jewellery"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${SITE}/og-image.jpg"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
+${preload}<link rel="preload" href="/assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/urbanist-wght.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{},q=location.search,l=/[?&]lite=1/.test(q)||!!c.saveData||/(^|-)2g$/.test(c.effectiveType||"")||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(/[?&]lite=0/.test(q))l=false;var r=matchMedia("(prefers-reduced-motion: reduce)").matches;var g=!l&&!/[?&]nogl/.test(q);d.className+=" js"+(l?" lite":"")+(r?" rm":"")+(g?" glw":"")+(!l&&!r?" mo":"")+(!l&&!r&&!/poster/.test(q)?" pre":"")})()</script>
+<script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{},q=location.search,l=/[?&]lite=1/.test(q)||!!c.saveData||/(^|-)2g$/.test(c.effectiveType||"")||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(/[?&]lite=0/.test(q))l=false;var r=matchMedia("(prefers-reduced-motion: reduce)").matches;d.className+=" js"+(l?" lite":"")+(r?" rm":"")+(!l&&!r?" mo":"")})()</script>
 <link rel="stylesheet" href="/assets/css/site.css?v=__V__">
 <script type="module" src="/assets/js/site.js?v=__V__"></script>`;
 const ld = () => JSON.stringify({
@@ -44,7 +44,6 @@ const ld = () => JSON.stringify({
 
 function header() {
   return `<a class="skip" href="#main">Skip to content</a>
-<div class="curtain" aria-hidden="true" data-curtain><div class="curtain__in"><span class="curtain__mark">${mark}</span><span class="curtain__w">${"JAUHARI".split("").map((c) => `<i>${c}</i>`).join("")}</span><span class="curtain__t">Crafted Just For You</span></div></div>
 <header class="hdr" data-hdr><div class="hdr__in">
 <a class="logo" href="#top">${mark}<span class="logo__t"><b>JAUHARI</b><i>Crafted Just For You</i></span></a>
 <nav class="hdr__nav" aria-label="Primary">${NAV.filter((n) => ["Collections", "Bridal Jewellery", "New Arrivals", "Visit Our Showroom"].includes(n.label)).map((n) => `<a href="${n.href}" data-page="${n.page}">${n.label.replace("Visit Our ", "")}</a>`).join("")}</nav>
@@ -57,22 +56,35 @@ function header() {
 <div class="menu__side"><p class="eyebrow">Talk to us</p><a href="tel:${BIZ.tel}">${BIZ.mobile}</a><a href="mailto:${BIZ.email}">${BIZ.email}</a><a class="btn btn--rose" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>WhatsApp us</span></a><p class="menu__note">Dedicated pages for each section open with the full site.</p></div>
 </div></div>`;
 }
+const HM = [450, 750, 900], HD = [1280, 1920, 2400];
+const hset = (k, ws, ext) => ws.map((w) => `/media/hero/${k}-${w}.${ext} ${w}w`).join(", ");
+function heroPreload() {
+  return `<link rel="preload" as="image" type="image/avif" media="(max-width:767px)" imagesrcset="${hset("m1", HM, "avif")}" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(min-width:768px)" imagesrcset="${hset("h1", HD, "avif")}" imagesizes="100vw" fetchpriority="high">
+`;
+}
+const heroSlide = (s, first) => `<div class="hs${first ? " is-on" : ""}" data-hs style="${s.css}"><picture class="hs__pic"><source media="(max-width:767px)" type="image/avif" srcset="${hset("m" + s.n, HM, "avif")}" sizes="100vw"><source media="(max-width:767px)" type="image/webp" srcset="${hset("m" + s.n, HM, "webp")}" sizes="100vw"><source type="image/avif" srcset="${hset("h" + s.n, HD, "avif")}" sizes="100vw"><source type="image/webp" srcset="${hset("h" + s.n, HD, "webp")}" sizes="100vw"><img src="/media/hero/h${s.n}-1920.webp" width="1920" height="1280" alt=""${first ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'}></picture></div>`;
+const ico2 = { pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>`, play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>` };
 function hero() {
-  return `<section class="hero" id="top" aria-labelledby="hero-t" data-hero><div class="hero__sticky">
-<div class="hero__bg" aria-hidden="true"><div class="hero__glow"></div></div>
-<canvas class="hero__gl" aria-hidden="true" data-gl></canvas>
-<div class="hero__in">
-<div class="hero__stage" data-stage aria-hidden="true"><picture class="hero__poster"><source type="image/avif" srcset="/media/hero/ring-720.avif 720w, /media/hero/ring-1200.avif 1200w" sizes="(min-width: 900px) 46vw, 88vw"><img src="/media/hero/ring-720.webp" srcset="/media/hero/ring-720.webp 720w, /media/hero/ring-1200.webp 1200w" sizes="(min-width: 900px) 46vw, 88vw" width="720" height="720" alt="" decoding="async"></picture></div>
-<div class="hero__copy" data-hero-copy>
-<p class="eyebrow" data-fade>${esc(BANNER.eyebrow)}</p>
-<h1 id="hero-t" class="hero__t"><span class="ln"><span>Timeless Elegance.</span></span> <span class="ln"><span><em>Crafted Just For You.</em></span></span></h1>
-<p class="hero__sub" data-fade>${esc(BANNER.sub)}</p>
-<div class="hero__cta" data-fade><a class="btn btn--rose" href="#collections">Explore Collections ${ico.arrow}</a><a class="btn btn--line" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Enquire on WhatsApp</span></a><a class="btn btn--ghost" href="#showroom">Book a Showroom Visit</a></div>
-</div>
-<div class="hero__macro" aria-hidden="true" data-hero-macro><p class="eyebrow">Every facet</p><p class="hero__macro-t">Brilliance, <em>up close.</em></p></div>
-</div>
-<div class="hero__scroll" aria-hidden="true"><span>Scroll</span><i></i></div>
-<p class="hero__note">3D design render — illustrative</p>
+  const N = HERO_SLIDES.length, pad = (n) => String(n).padStart(2, "0");
+  return `<section class="hero" id="top" aria-roledescription="carousel" aria-label="Featured jewellery" data-hero>
+<div class="hero__mw" aria-hidden="true" data-hmw><div class="hero__media" data-hmedia>${heroSlide(HERO_SLIDES[0], true)}<template data-hs-tpl>${HERO_SLIDES.slice(1).map((s) => heroSlide(s)).join("")}</template></div></div>
+<div class="hero__shade" aria-hidden="true"></div>
+<div class="hero__deco" aria-hidden="true" data-hdeco>${facet("hero__facet")}</div>
+<div class="hero__shimmer" aria-hidden="true"></div>
+<div class="hero__in"><div class="hero__copy" data-hcopy>
+<p class="eyebrow hero__eye" style="--i:0">${esc(BANNER.eyebrow)}</p>
+<h1 id="hero-t" class="hero__t"><span class="ln" style="--i:1"><span>Timeless Elegance.</span></span> <span class="ln" style="--i:2"><span><em>Crafted Just For You.</em></span></span></h1>
+<p class="hero__sub" style="--i:3">${esc(BANNER.sub)}</p>
+<div class="hero__cta" style="--i:4"><a class="btn btn--rose" href="#collections">Explore Collections ${ico.arrow}</a><a class="btn btn--line" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Enquire on WhatsApp</span></a><a class="btn btn--ghost" href="#showroom"><span>Book a Showroom Visit</span>${ico.arrow}</a></div>
+</div></div>
+<div class="hero__rail" style="--i:5"><div class="hero__ctl">
+<button class="hero__pause" type="button" data-hpause aria-pressed="false" aria-label="Pause slideshow"><span class="i-pause">${ico2.pause}</span><span class="i-play">${ico2.play}</span></button>
+<p class="hero__count" aria-hidden="true"><b data-hnow>01</b><span>/ ${pad(N)}</span></p>
+<div class="hp" role="group" aria-label="Choose slide" data-hp>${HERO_SLIDES.map((s, i) => `<button class="hp__b${i ? "" : " is-on"}" type="button" data-hgo="${i}" data-label="${esc(s.label)}" aria-label="Show slide ${i + 1} of ${N}: ${esc(s.label)}" aria-current="${i ? "false" : "true"}"><i></i></button>`).join("")}</div>
+<p class="hero__cap" data-hcap aria-hidden="true">${esc(HERO_SLIDES[0].label)}</p></div>
+<a class="hero__cue" href="#collections" aria-label="Scroll to collections"><span>Scroll</span><i></i></a>
+<div class="hero__meta"><p class="since"><svg class="since__m" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 15 14 7h12l6 8-12 18Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Since <b>2015</b></span></p><span class="hero__sample">Sample image</span></div>
 </div></section>`;
 }
 function marquee() {
@@ -185,7 +197,7 @@ export function buildPages() {
   const title = "JAUHARI Jewellery Hyderabad | Gold, Diamond & Bridal Jewellery Showroom in Tolichowki";
   const desc = "JAUHARI — Crafted Just For You. Gold, diamond, platinum, precious stone and Hyderabadi bridal jewellery at our showroom near 7 Tombs Road, Tolichowki, Hyderabad. Enquire on WhatsApp or book a showroom visit.";
   const noindex = process.env.INDEX !== "1";
-  const index = `${head({ title, desc, noindex })}
+  const index = `${head({ title, desc, noindex, preload: heroPreload() })}
 <script type="application/ld+json">${ld()}</script>
 </head><body>${header()}<main id="main">${hero()}${marquee()}${collections()}${heritage()}${signature()}${arrivals()}${why()}${offers()}${gallery()}${experiences()}${showroom()}</main>${footer()}</body></html>`;
   const nf = `${head({ title: "Page not found | JAUHARI Jewellery", desc, path: "/404", noindex: true })}</head><body class="nf">${header()}<main id="main" class="sec sec--onyx nf__m"><div class="wrap"><p class="eyebrow">404</p><h1 class="h2">This page is still being crafted</h1><p class="lead">The full JAUHARI website is on its way.</p><a class="btn btn--rose" href="/">Back to home</a></div></main>${footer()}</body></html>`;

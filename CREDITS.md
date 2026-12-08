@@ -1,10 +1,19 @@
-# Image & asset credits — JAUHARI homepage (revamp)
+# Image & asset credits — JAUHARI homepage
 
 All photographs on this homepage are **sample images** (labelled "Sample image" on the site) used only until JAUHARI supplies its own product and showroom photography. None show JAUHARI products.
 
-## Photographs — Pexels License
+## Hero slideshow — Pexels License
 
-Each photo was checked on its Pexels page (marked "Free") before use. The [Pexels License](https://www.pexels.com/license/) allows free commercial use and modification and does not require attribution; we credit photographers anyway.
+Checked on each Pexels page ("Free") before use. The [Pexels License](https://www.pexels.com/license/) allows free commercial use and modification and does not require attribution; we credit photographers anyway. The 3D ring hero (and its HDRI and render) was removed.
+
+| Slide | Photo | Photographer | Source |
+|---|---|---|---|
+| 1 · Bridal Jewellery | Gold Wedding Rings | Romeo Delos Santos | https://www.pexels.com/photo/6522302/ |
+| 2 · Bridal Jewellery | Gold and Silver Necklace with Stones | Shaantanu Bhatt | https://www.pexels.com/photo/5043048/ |
+| 3 · Diamond Jewellery | Diamonds On Dark Surface | Glorious | https://www.pexels.com/photo/5442447/ |
+| 4 · Gold Jewellery | Intricate Gold Bangles on Dark Background | Kunal Lakhotia | https://www.pexels.com/photo/37485309/ |
+
+## Collections, signature, new arrivals, heritage, gallery — Pexels License
 
 | Slot | Photo | Photographer | Source |
 |---|---|---|---|
@@ -37,15 +46,11 @@ Each photo was checked on its Pexels page (marked "Free") before use. The [Pexel
 | gal-4 | Elegant Gold and Diamond Rings in Minimalist Setting | Jana Kukebal | https://www.pexels.com/photo/30541179/ |
 | gal-5 | Close Up Photo of a Ring on Person's Finger | Connor Scott McManus | https://www.pexels.com/photo/11794324/ |
 
-Originals (2400 px JPEGs) are kept outside the repository in `../stock2/orig/`; the site serves resized AVIF/WebP copies in `media/img/`.
+Originals (2400–3600 px JPEGs) are kept outside the repository in `../stock2/orig/` and `../stock3/orig/`; the site serves resized AVIF/WebP copies from `media/`. The hero phone crops (3:4) are cropped from the same originals.
 
-## 3D environment lighting — CC0
+## Icons, logo mark, facet motif
 
-- **Studio Small 09** HDRI by Poly Haven — https://polyhaven.com/a/studio_small_09 — CC0 1.0 (public domain). Downsampled to 512/256 px in `media/env/`.
-
-## 3D models, poster, icons, logo mark
-
-The 3D ring (rose-gold band, brilliant-cut diamond, pavé, prongs), the hero poster render, the faceted gem mark, the facet motif and all icons were created for this project. They are not JAUHARI's official logo, which is still to be supplied.
+The faceted gem mark, facet motif and icons were created for this project. They are not JAUHARI's official logo, which is still to be supplied.
 
 ## Fonts — SIL Open Font License 1.1
 
