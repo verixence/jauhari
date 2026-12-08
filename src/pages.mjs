@@ -15,9 +15,9 @@ const ico = {
   call: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 3h3.5l1.6 4.4-2.2 1.4a11 11 0 0 0 5.3 5.3l1.4-2.2L19 13.5V17a2 2 0 0 1-2 2A14 14 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>`,
   arrow: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M4 12h15m-5-5 5 5-5 5"/></svg>`,
 };
-// Original jaali-inspired motif (drawn for JAUHARI).
-const jaali = (id) => `<svg class="jaali" viewBox="0 0 120 120" aria-hidden="true"><defs><pattern id="${id}" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 1 19 11 29 15 19 19 15 29 11 19 1 15 11 11Z" fill="none" stroke="currentColor" stroke-width=".7"/><circle cx="15" cy="15" r="2.2" fill="none" stroke="currentColor" stroke-width=".6"/><circle cx="0" cy="0" r="4" fill="none" stroke="currentColor" stroke-width=".6"/><circle cx="30" cy="0" r="4" fill="none" stroke="currentColor" stroke-width=".6"/><circle cx="0" cy="30" r="4" fill="none" stroke="currentColor" stroke-width=".6"/><circle cx="30" cy="30" r="4" fill="none" stroke="currentColor" stroke-width=".6"/></pattern></defs><rect width="120" height="120" fill="url(#${id})"/></svg>`;
-const mark = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 24.5 15.5 37 20 24.5 24.5 20 37 15.5 24.5 3 20 15.5 15.5Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M20 12.5 22 18 27.5 20 22 22 20 27.5 18 22 12.5 20 18 18Z" fill="currentColor"/></svg>`;
+// Original facet motif (drawn for JAUHARI).
+const facet = (cls = "facet") => `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".6"><path d="M100 4 196 100 100 196 4 100Z"/><path d="M100 4 140 100 100 196 60 100Z"/><path d="M4 100h192M52 52l96 96M148 52l-96 96"/><circle cx="100" cy="100" r="40"/></g></svg>`;
+const mark = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 15 14 7h12l6 8-12 18Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 15h24M14 7l6 26 6-26M17 15l3-8 3 8" fill="none" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/></svg>`;
 const head = ({ title, desc, path = "/", noindex }) => `<!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,12 +25,12 @@ const head = ({ title, desc, path = "/", noindex }) => `<!doctype html>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}
 <link rel="canonical" href="${SITE}${path}">
-<meta name="theme-color" content="#04201a">
+<meta name="theme-color" content="#0b0a0d">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JAUHARI Jewellery"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${SITE}/og-image.jpg"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/gilda-display-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/figtree-wght.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{},q=location.search,l=/[?&]lite=1/.test(q)||!!c.saveData||/(^|-)2g$/.test(c.effectiveType||"")||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(/[?&]lite=0/.test(q))l=false;var r=matchMedia("(prefers-reduced-motion: reduce)").matches;var g=!l&&!/[?&]nogl/.test(q);d.className+=" js"+(l?" lite":"")+(r?" rm":"")+(g?" glw":"")+(!l&&!r&&!/poster/.test(q)?" pre":"")})()</script>
+<link rel="preload" href="/assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/urbanist-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{},q=location.search,l=/[?&]lite=1/.test(q)||!!c.saveData||/(^|-)2g$/.test(c.effectiveType||"")||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(/[?&]lite=0/.test(q))l=false;var r=matchMedia("(prefers-reduced-motion: reduce)").matches;var g=!l&&!/[?&]nogl/.test(q);d.className+=" js"+(l?" lite":"")+(r?" rm":"")+(g?" glw":"")+(!l&&!r?" mo":"")+(!l&&!r&&!/poster/.test(q)?" pre":"")})()</script>
 <link rel="stylesheet" href="/assets/css/site.css?v=__V__">
 <script type="module" src="/assets/js/site.js?v=__V__"></script>`;
 const ld = () => JSON.stringify({
@@ -44,78 +44,89 @@ const ld = () => JSON.stringify({
 
 function header() {
   return `<a class="skip" href="#main">Skip to content</a>
+<div class="curtain" aria-hidden="true" data-curtain><div class="curtain__in"><span class="curtain__mark">${mark}</span><span class="curtain__w">${"JAUHARI".split("").map((c) => `<i>${c}</i>`).join("")}</span><span class="curtain__t">Crafted Just For You</span></div></div>
 <header class="hdr" data-hdr><div class="hdr__in">
 <a class="logo" href="#top">${mark}<span class="logo__t"><b>JAUHARI</b><i>Crafted Just For You</i></span></a>
 <nav class="hdr__nav" aria-label="Primary">${NAV.filter((n) => ["Collections", "Bridal Jewellery", "New Arrivals", "Visit Our Showroom"].includes(n.label)).map((n) => `<a href="${n.href}" data-page="${n.page}">${n.label.replace("Visit Our ", "")}</a>`).join("")}</nav>
 <div class="hdr__act"><a class="icbtn" href="tel:${BIZ.tel}" aria-label="Call ${BIZ.mobile}" data-track="call">${ico.call}</a>
-<a class="btn btn--sm btn--gold hdr__wa" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Enquire</span></a>
+<a class="btn btn--sm btn--rose hdr__wa" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Enquire</span></a>
 <button class="menubtn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn><span></span><span></span><em>Menu</em></button></div>
 </div></header>
-<div class="menu" id="menu" hidden data-menu><div class="menu__in">${jaali("jm")}
+<div class="menu" id="menu" hidden data-menu><div class="menu__in">${facet("menu__facet")}
 <nav aria-label="Main menu"><ol>${NAV.map((n, i) => `<li><a href="${n.href}" data-page="${n.page}"><small>${String(i + 1).padStart(2, "0")}</small>${n.label}</a></li>`).join("")}</ol></nav>
-<div class="menu__side"><p class="eyebrow">Talk to us</p><a href="tel:${BIZ.tel}">${BIZ.mobile}</a><a href="mailto:${BIZ.email}">${BIZ.email}</a><a class="btn btn--gold" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>WhatsApp us</span></a><p class="menu__note">Dedicated pages for each section open with the full site.</p></div>
+<div class="menu__side"><p class="eyebrow">Talk to us</p><a href="tel:${BIZ.tel}">${BIZ.mobile}</a><a href="mailto:${BIZ.email}">${BIZ.email}</a><a class="btn btn--rose" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>WhatsApp us</span></a><p class="menu__note">Dedicated pages for each section open with the full site.</p></div>
 </div></div>`;
 }
 function hero() {
-  return `<section class="hero" id="top" aria-labelledby="hero-t">
-<div class="hero__bg" aria-hidden="true"><div class="hero__glow"></div>${jaali("jh")}</div>
+  return `<section class="hero" id="top" aria-labelledby="hero-t" data-hero><div class="hero__sticky">
+<div class="hero__bg" aria-hidden="true"><div class="hero__glow"></div></div>
 <canvas class="hero__gl" aria-hidden="true" data-gl></canvas>
 <div class="hero__in">
-<div class="hero__stage" data-stage aria-hidden="true"><picture class="hero__poster"><source type="image/avif" srcset="/media/hero/ring-720.avif 720w, /media/hero/ring-1200.avif 1200w" sizes="(min-width: 900px) 46vw, 88vw"><img src="/media/hero/ring-720.webp" srcset="/media/hero/ring-720.webp 720w, /media/hero/ring-1200.webp 1200w" sizes="(min-width: 900px) 46vw, 88vw" width="720" height="720" alt="" fetchpriority="high" decoding="async"></picture></div>
-<div class="hero__copy">
-<p class="eyebrow eyebrow--gold" data-fade>${esc(BANNER.eyebrow)}</p>
-<h1 id="hero-t" class="hero__t"><span class="ln"><span>${BANNER.title[0]}</span></span> <span class="ln"><span class="gold-t">${BANNER.title[1]}</span></span></h1>
+<div class="hero__stage" data-stage aria-hidden="true"><picture class="hero__poster"><source type="image/avif" srcset="/media/hero/ring-720.avif 720w, /media/hero/ring-1200.avif 1200w" sizes="(min-width: 900px) 46vw, 88vw"><img src="/media/hero/ring-720.webp" srcset="/media/hero/ring-720.webp 720w, /media/hero/ring-1200.webp 1200w" sizes="(min-width: 900px) 46vw, 88vw" width="720" height="720" alt="" decoding="async"></picture></div>
+<div class="hero__copy" data-hero-copy>
+<p class="eyebrow" data-fade>${esc(BANNER.eyebrow)}</p>
+<h1 id="hero-t" class="hero__t"><span class="ln"><span>Timeless Elegance.</span></span> <span class="ln"><span><em>Crafted Just For You.</em></span></span></h1>
 <p class="hero__sub" data-fade>${esc(BANNER.sub)}</p>
-<div class="hero__cta" data-fade><a class="btn btn--gold" href="#collections">Explore Collections ${ico.arrow}</a><a class="btn btn--line" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Enquire on WhatsApp</span></a><a class="btn btn--ghost" href="#showroom">Book a Showroom Visit</a></div>
-</div></div>
+<div class="hero__cta" data-fade><a class="btn btn--rose" href="#collections">Explore Collections ${ico.arrow}</a><a class="btn btn--line" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Enquire on WhatsApp</span></a><a class="btn btn--ghost" href="#showroom">Book a Showroom Visit</a></div>
+</div>
+<div class="hero__macro" aria-hidden="true" data-hero-macro><p class="eyebrow">Every facet</p><p class="hero__macro-t">Brilliance, <em>up close.</em></p></div>
+</div>
 <div class="hero__scroll" aria-hidden="true"><span>Scroll</span><i></i></div>
 <p class="hero__note">3D design render — illustrative</p>
-</section>`;
+</div></section>`;
+}
+function marquee() {
+  const items = ["Gold", "Diamond", "Platinum", "Precious Stones", "Bridal", "Hyderabadi Heritage", "Contemporary", "Gifting"];
+  return `<div class="mq" aria-hidden="true"><div class="mq__t">${[...items, ...items].map((t) => `<span>${t}</span><i>${mark}</i>`).join("")}</div></div>`;
 }
 function collections() {
-  return `<section class="sec sec--ivory" id="collections" aria-labelledby="col-t"><div class="wrap">
-<div class="sec__head"><p class="eyebrow">Explore our collections</p><h2 id="col-t" class="h2" data-split>Jewellery for every story you carry</h2><p class="lead" data-fade>From heirloom bridal sets to light everyday pieces — browse by collection and enquire about any design that speaks to you.</p></div>
-<ul class="cols" role="list">${COLLECTIONS.map((c, i) => `<li class="colc" data-card style="--i:${i}"><a href="${waLink(WA.general + "\n\nInterested in: " + c.name)}" target="_blank" rel="noopener" data-page="/collections/${c.k}" data-track="whatsapp"><div class="colc__img" data-imgrev>${pic(c.img, c.name + " — sample image", "(min-width: 1200px) 19vw, (min-width: 760px) 31vw, 46vw")}${SAMPLE}</div><div class="colc__b"><h3>${c.name}</h3><p>${c.line}</p><span class="colc__go">Enquire<span class="sr"> about ${c.name} on WhatsApp</span> ${ico.arrow}</span></div></a></li>`).join("")}</ul>
-<p class="fine" data-fade>Sample images are illustrative designs only and do not represent actual available stock. Categories will be activated based on showroom inventory.</p>
+  return `<section class="car" id="collections" aria-labelledby="col-t" data-car><div class="car__sticky">
+<div class="wrap car__head"><p class="eyebrow">Explore our collections</p><h2 id="col-t" class="h2" data-split>Jewellery for every story you carry</h2></div>
+<div class="car__stage" data-car-stage><ul class="car__ring" role="list" data-car-ring>${COLLECTIONS.map((c, i) => `<li class="cc" style="--i:${i}" data-cc><a href="${waLink(WA.general + "\n\nInterested in: " + c.name)}" target="_blank" rel="noopener" data-page="/collections/${c.k}" data-track="whatsapp"><div class="cc__img">${pic(c.img, c.name + " — sample image", "(min-width: 900px) 300px, 62vw")}${SAMPLE}</div><div class="cc__b"><span class="cc__n">${String(i + 1).padStart(2, "0")}</span><h3>${c.name}</h3><p>${c.line}</p><span class="cc__go">Enquire<span class="sr"> about ${c.name} on WhatsApp</span> ${ico.arrow}</span></div></a></li>`).join("")}</ul></div>
+<div class="wrap car__foot"><p class="fine">Sample images are illustrative designs only and do not represent actual available stock. Categories will be activated based on showroom inventory.</p><div class="car__prog" aria-hidden="true"><i data-car-prog></i></div></div>
 </div></section>`;
 }
 function heritage() {
-  return `<section class="sec sec--champ heritage" id="heritage" aria-labelledby="her-t"><div class="wrap heritage__grid">
-<div class="heritage__time" aria-hidden="true" data-timeline>
-<div class="tl__y"><b>2015</b><span>Founded as Nazakat Jewellers</span></div><i class="tl__line"><i></i></i><div class="tl__y"><b>2022</b><span>Evolved into JAUHARI</span></div>${jaali("jt")}</div>
-<div class="heritage__copy"><p class="eyebrow">Our heritage</p><h2 id="her-t" class="h2" data-split>A Journey of Trust, Beauty &amp; Elegance</h2>
-<p data-fade>Jauhari began its journey in 2015 as Nazakat Jewellers, founded by ${BIZ.founder}. Under the leadership of ${BIZ.management.replace(" and team", " and his team")}, the brand expanded and evolved into Jauhari in 2022.</p>
-<p data-fade>Today, Jauhari brings together traditional elegance and contemporary jewellery designs, offering collections in gold, diamonds, platinum and precious stones.</p>
-<blockquote data-fade><p>Our philosophy is to celebrate every special occasion with jewellery that reflects your personality and aspirations.</p></blockquote>
-<a class="link" href="#showroom" data-page="/our-story">Visit our showroom ${ico.arrow}</a></div>
+  return `<section class="rev" id="heritage" aria-labelledby="her-t" data-rev><div class="rev__sticky">
+<div class="rev__media" data-rev-media>${pic("reveal", "Gold bangles — sample image", "100vw", { cls: "rev__pic" })}<span class="chip-sample">Sample image</span><div class="rev__shade"></div></div>
+<div class="rev__years" aria-hidden="true"><span data-rev-y1>2015</span><span data-rev-y2>2022</span></div>
+<div class="wrap rev__copy" data-rev-copy><p class="eyebrow">Our heritage</p><h2 id="her-t" class="h2">A Journey of Trust, Beauty &amp; Elegance</h2>
+<p>Jauhari began its journey in 2015 as Nazakat Jewellers, founded by ${BIZ.founder}. Under the leadership of ${BIZ.management.replace(" and team", " and his team")}, the brand expanded and evolved into Jauhari in 2022.</p>
+<p>Today, Jauhari brings together traditional elegance and contemporary jewellery designs, offering collections in gold, diamonds, platinum and precious stones.</p>
+<blockquote><p>Our philosophy is to celebrate every special occasion with jewellery that reflects your personality and aspirations.</p></blockquote></div>
 </div></section>`;
 }
 function signature() {
-  return `<section class="sig" id="signature" aria-labelledby="sig-t"><div class="wrap sig__head"><p class="eyebrow eyebrow--gold">Signature collections</p><h2 id="sig-t" class="h2" data-split>Six worlds of JAUHARI</h2><p class="lead" data-fade>Proposed collection names, to be finalised with Jauhari management.</p></div>
-<div class="sig__stack">${SIGNATURE.map((s, i) => `<article class="sigp" ${s.id ? `id="${s.id}"` : ""} data-sig aria-labelledby="sg-${s.k}"><div class="sigp__in wrap"><div class="sigp__img" data-imgrev>${pic("sig-" + s.k, s.name + " — sample image", "(min-width: 900px) 42vw, 92vw")}${SAMPLE}</div>
-<div class="sigp__copy"><span class="sigp__n">${["I", "II", "III", "IV", "V", "VI"][i]}</span><h3 id="sg-${s.k}">${s.name}</h3><p>${s.line}</p><div class="sigp__cta"><a class="btn btn--gold" href="${waLink(s.wa === "bridal" ? WA.bridal : WA.general + "\n\nInterested in: " + s.name)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>${s.wa === "bridal" ? "Bridal enquiry" : "Enquire on WhatsApp"}</span></a><a class="btn btn--ghost" href="#showroom">Book a visit</a></div></div></div></article>`).join("")}</div></section>`;
+  return `<section class="sec sec--pearl sig" id="signature" aria-labelledby="sig-t"><div class="wrap">
+<div class="sec__head"><p class="eyebrow">Signature collections</p><h2 id="sig-t" class="h2" data-split>Six worlds of JAUHARI</h2><p class="lead" data-fade>Proposed collection names, to be finalised with Jauhari management.</p></div>
+<div class="dc__grid">${SIGNATURE.map((s, i) => `<article class="dc" ${s.id ? `id="${s.id}"` : ""} data-dc aria-labelledby="sg-${s.k}"><div class="dc__card" data-tilt>
+<div class="dc__img">${pic("sig-" + s.k, s.name + " — sample image", "(min-width: 1100px) 30vw, (min-width: 700px) 45vw, 90vw")}</div>${SAMPLE}
+<div class="dc__frame" aria-hidden="true"></div>
+<div class="dc__copy"><span class="dc__n">${["I", "II", "III", "IV", "V", "VI"][i]}</span><h3 id="sg-${s.k}">${s.name}</h3><p>${s.line}</p>
+<div class="dc__cta"><a class="btn btn--sm btn--rose" href="${waLink(s.wa === "bridal" ? WA.bridal : WA.general + "\n\nInterested in: " + s.name)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>${s.wa === "bridal" ? "Bridal enquiry" : "Enquire"}</span></a><a class="btn btn--sm btn--ghost" href="#showroom">Book a visit</a></div></div>
+</div></article>`).join("")}</div></div></section>`;
 }
 function arrivals() {
-  return `<section class="sec sec--ivory" id="new-arrivals" aria-labelledby="na-t"><div class="wrap">
-<div class="sec__head sec__head--row"><div><p class="eyebrow">New arrivals</p><h2 id="na-t" class="h2" data-split>Recently unveiled</h2></div><div class="na__ctl"><button class="icbtn icbtn--line" type="button" data-na="-1" aria-label="Previous designs">${ico.arrow}</button><button class="icbtn icbtn--line" type="button" data-na="1" aria-label="Next designs">${ico.arrow}</button></div></div>
-<div class="na__vp"><ul class="na" role="list" data-na-track>${NEW_ARRIVALS.map((p) => `<li class="nac" data-card><div class="nac__img">${pic(p.img, p.name + " — sample design image", "(min-width: 1100px) 24vw, (min-width: 700px) 40vw, 76vw")}${SAMPLE}</div>
+  return `<section class="sec sec--onyx" id="new-arrivals" aria-labelledby="na-t"><div class="wrap">
+<div class="sec__head sec__head--row"><div><p class="eyebrow">New arrivals</p><h2 id="na-t" class="h2" data-split>Recently unveiled</h2></div><div class="na__ctl"><button class="icbtn" type="button" data-na="-1" aria-label="Previous designs">${ico.arrow}</button><button class="icbtn" type="button" data-na="1" aria-label="Next designs">${ico.arrow}</button></div></div>
+<div class="na__vp"><ul class="na" role="list" data-na-track>${NEW_ARRIVALS.map((p) => `<li class="nac" data-nac><div class="nac__img">${pic(p.img, p.name + " — sample design image", "(min-width: 1100px) 24vw, (min-width: 700px) 40vw, 76vw")}${SAMPLE}</div>
 <div class="nac__b"><p class="nac__meta"><span>${p.cat}</span><span>Ref. ${p.id}</span></p><h3>${p.name}</h3>
-<div class="nac__act"><button class="btn btn--sm btn--line-dk" type="button" data-view="${p.id}">View Details</button><a class="btn btn--sm btn--gold" href="${waLink(WA.product(p.name, p.id, SITE + "/#new-arrivals"))}" target="_blank" rel="noopener" data-track="quotation" data-page="/quote?design=${p.id}">Request Quotation</a><a class="icbtn icbtn--wa" href="${waLink(WA.product(p.name, p.id, SITE + "/#new-arrivals"))}" target="_blank" rel="noopener" aria-label="WhatsApp enquiry for ${esc(p.name)}" data-track="whatsapp">${ico.wa}</a></div></div></li>`).join("")}</ul></div>
+<div class="nac__act"><button class="btn btn--sm btn--line" type="button" data-view="${p.id}">View Details</button><a class="btn btn--sm btn--rose" href="${waLink(WA.product(p.name, p.id, SITE + "/#new-arrivals"))}" target="_blank" rel="noopener" data-track="quotation" data-page="/quote?design=${p.id}">Request Quotation</a><a class="icbtn icbtn--wa" href="${waLink(WA.product(p.name, p.id, SITE + "/#new-arrivals"))}" target="_blank" rel="noopener" aria-label="WhatsApp enquiry for ${esc(p.name)}" data-track="whatsapp">${ico.wa}</a></div></div></li>`).join("")}</ul></div>
 <p class="fine">Sample designs shown for layout only. Weight, purity and pricing are shared only when confirmed by the showroom.</p>
 </div>
-<dialog class="dlg" data-dlg aria-labelledby="dlg-t"><div class="dlg__in"><button class="dlg__x" type="button" data-dlg-close aria-label="Close">×</button><div class="dlg__img" data-dlg-img></div><div class="dlg__b"><p class="nac__meta" data-dlg-meta></p><h3 id="dlg-t" data-dlg-t></h3><dl class="spec"><div><dt>Metal &amp; purity</dt><dd>Shared on confirmation</dd></div><div><dt>Weight</dt><dd>Shared on confirmation</dd></div><div><dt>Price</dt><dd>Price on request</dd></div></dl><p class="fine">Illustrative sample design — not actual available stock.</p><div class="nac__act"><a class="btn btn--gold" href="#new-arrivals" data-dlg-wa target="_blank" rel="noopener" data-track="quotation">${ico.wa}<span>Request Quotation</span></a><a class="btn btn--line-dk" href="#showroom" data-dlg-close>Book a Visit</a></div></div></div></dialog>
+<dialog class="dlg" data-dlg aria-labelledby="dlg-t"><div class="dlg__in"><button class="dlg__x" type="button" data-dlg-close aria-label="Close">×</button><div class="dlg__img" data-dlg-img></div><div class="dlg__b"><p class="nac__meta" data-dlg-meta></p><h3 id="dlg-t" data-dlg-t></h3><dl class="spec"><div><dt>Metal &amp; purity</dt><dd>Shared on confirmation</dd></div><div><dt>Weight</dt><dd>Shared on confirmation</dd></div><div><dt>Price</dt><dd>Price on request</dd></div></dl><p class="fine">Illustrative sample design — not actual available stock.</p><div class="nac__act"><a class="btn btn--rose" href="#new-arrivals" data-dlg-wa target="_blank" rel="noopener" data-track="quotation">${ico.wa}<span>Request Quotation</span></a><a class="btn btn--line-dk" href="#showroom" data-dlg-close>Book a Visit</a></div></div></div></dialog>
 <script type="application/json" id="na-data">${JSON.stringify(NEW_ARRIVALS.map((p) => ({ ...p, wa: waLink(WA.product(p.name, p.id, SITE + "/#new-arrivals")), src: `/media/img/${p.img}-${MAN[p.img].widths.at(-1)}.webp` })))}</script>
 </section>`;
 }
 function why() {
-  return `<section class="sec sec--emerald why" aria-labelledby="why-t"><div class="wrap"><div class="sec__head"><p class="eyebrow eyebrow--gold">Why choose JAUHARI?</p><h2 id="why-t" class="h2" data-split>Trust, crafted over the years</h2></div>
-<ol class="why__l">${WHY.map(([t, f], i) => `<li data-card><span class="why__n">${["I", "II", "III", "IV", "V", "VI", "VII"][i]}</span><p>${t}${f ? " " + TC : ""}</p></li>`).join("")}</ol></div></section>`;
+  return `<section class="sec sec--plum why" aria-labelledby="why-t"><div class="wrap why__grid"><div class="why__head"><p class="eyebrow">Why choose JAUHARI?</p><h2 id="why-t" class="h2" data-split>Trust, crafted over the years</h2>${facet("why__facet")}</div>
+<ol class="why__l">${WHY.map(([t, f], i) => `<li data-card><span class="why__n">${String(i + 1).padStart(2, "0")}</span><p>${t}${f ? " " + TC : ""}</p></li>`).join("")}</ol></div></section>`;
 }
 function offers() {
   const r = GOLD_RATES;
-  return `<section class="sec sec--ivory" id="offers" aria-labelledby="of-t"><div class="wrap off">
+  return `<section class="sec sec--pearl" id="offers" aria-labelledby="of-t"><div class="wrap off">
 <div class="off__main"><p class="eyebrow">Latest offers</p><h2 id="of-t" class="h2" data-split>Seasonal celebrations</h2>
-${OFFERS.length ? "" : `<div class="empty" data-fade><p class="empty__t">New offers will be announced here.</p><p>Wedding-season, festive and anniversary campaigns are published only after approval by Jauhari management. Ask us about anything current.</p><a class="btn btn--gold" href="${waLink(WA.offer)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Ask about offers</span></a></div>`}</div>
+${OFFERS.length ? "" : `<div class="empty" data-fade><p class="empty__t">New offers will be announced here.</p><p>Wedding-season, festive and anniversary campaigns are published only after approval by Jauhari management. Ask us about anything current.</p><a class="btn btn--rose" href="${waLink(WA.offer)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Ask about offers</span></a></div>`}</div>
 <aside class="rate" aria-labelledby="gr-t" data-fade><div class="rate__h"><h3 id="gr-t">Today’s Gold Rate</h3><span class="chip-sample">Sample layout</span></div>
 <table><thead><tr><th scope="col">Purity</th><th scope="col">Rate per gram</th></tr></thead><tbody>${r.rates.map(([k, v]) => `<tr><th scope="row">${k} Gold</th><td>${v == null ? "₹ —" : "₹ " + v}</td></tr>`).join("")}</tbody></table>
 <p class="rate__u">Last updated: <span>${r.updated || "— (rates are entered by the showroom team)"}</span></p>
@@ -123,19 +134,19 @@ ${OFFERS.length ? "" : `<div class="empty" data-fade><p class="empty__t">New off
 </div></section>`;
 }
 function gallery() {
-  return `<section class="sec sec--ink gal" id="gallery" aria-labelledby="gal-t"><div class="wrap gal__grid"><div class="gal__copy"><p class="eyebrow eyebrow--gold">The Jauhari Gallery</p><h2 id="gal-t" class="h2" data-split>Where Jewellery Becomes Art</h2><p class="lead" data-fade>A digital exhibition of craftsmanship — bridal, gold, diamond, traditional and designer pieces, with full-screen viewing and one-tap enquiries. Opening with the full website.</p><a class="btn btn--line" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-page="/gallery" data-track="whatsapp">${ico.wa}<span>Enquire about a design</span></a></div>
-<div class="gal__m" aria-hidden="true">${GALLERY_TEASER.map((s, i) => `<div class="gal__i gal__i--${i}" data-par="${[0.12, -0.08, 0.16, -0.12, 0.06][i]}">${pic(s, "", "(min-width: 900px) 22vw, 45vw")}</div>`).join("")}</div></div></section>`;
+  return `<section class="sec sec--onyx gal" id="gallery" aria-labelledby="gal-t"><div class="wrap gal__grid"><div class="gal__copy"><p class="eyebrow">The Jauhari Gallery</p><h2 id="gal-t" class="h2" data-split>Where Jewellery Becomes Art</h2><p class="lead" data-fade>A digital exhibition of craftsmanship — bridal, gold, diamond, traditional and designer pieces, with full-screen viewing and one-tap enquiries. Opening with the full website.</p><a class="btn btn--line" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-page="/gallery" data-track="whatsapp">${ico.wa}<span>Enquire about a design</span></a><p class="fine">Sample images.</p></div>
+<div class="gal__m" aria-hidden="true">${GALLERY_TEASER.map((s, i) => `<div class="gal__i gal__i--${i}" data-par="${[0.14, -0.1, 0.18, -0.14, 0.08][i]}">${pic(s, "", "(min-width: 900px) 22vw, 45vw")}</div>`).join("")}</div></div></section>`;
 }
 function experiences() {
-  return `<section class="sec sec--champ exp" id="experiences" aria-labelledby="ex-t"><div class="wrap exp__in"><span class="exp__q" aria-hidden="true">“</span><p class="eyebrow">Customer experiences</p><h2 id="ex-t" class="h2" data-split>Stories from our families</h2>
+  return `<section class="sec sec--pearl2 exp" id="experiences" aria-labelledby="ex-t"><div class="wrap exp__in"><span class="exp__q" aria-hidden="true">“</span><p class="eyebrow">Customer experiences</p><h2 id="ex-t" class="h2" data-split>Stories from our families</h2>
 <p class="lead" data-fade>Genuine customer reviews, bridal stories and video testimonials will be shared here — only with each customer’s consent.</p>
 <div class="exp__cta" data-fade><a class="btn btn--line-dk" href="${waLink("Hello Jauhari Jewellery, I would like to share feedback about my experience with you.")}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Share your experience</span></a><span class="fine">Google review link ${TC}</span></div></div></section>`;
 }
 function showroom() {
-  return `<section class="sec sec--ivory" id="showroom" aria-labelledby="sh-t"><div class="wrap">
+  return `<section class="sec sec--pearl" id="showroom" aria-labelledby="sh-t"><div class="wrap">
 <div class="sec__head"><p class="eyebrow">Visit our showroom</p><h2 id="sh-t" class="h2" data-split>Experience JAUHARI in person</h2></div>
 <div class="shw">
-<div class="shw__media"><div class="shw__ph">${jaali("js")}<p><b>Showroom photographs</b><span>Coming soon</span></p></div>
+<div class="shw__media"><div class="shw__ph">${facet("shw__facet")}<p><b>Showroom photographs</b><span>Coming soon</span></p></div>
 <div class="map" data-map><button type="button" class="map__btn" data-map-load><span>${ico.arrow}</span>Load Google Map</button><p class="map__note">Tolichowki, Hyderabad · Map pin ${TC}</p></div></div>
 <div class="shw__info">
 <dl class="info">
@@ -153,7 +164,7 @@ function showroom() {
 <label class="f"><span>Preferred time</span><select name="time" required><option value="">Select</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
 <label class="f f--full"><span>Jewellery requirement</span><textarea name="req" rows="2" maxlength="400" placeholder="e.g. bridal set, diamond ring, gifting"></textarea></label>
 <p class="book__err" role="alert" data-book-err></p>
-<button class="btn btn--gold f--full" type="submit">${ico.wa}<span>Request via WhatsApp</span></button>
+<button class="btn btn--rose f--full" type="submit">${ico.wa}<span>Request via WhatsApp</span></button>
 <p class="fine f--full">Appointments are confirmed by showroom staff. Online booking with instant confirmation arrives with the full site.</p></form>
 </div></div></div></section>`;
 }
@@ -176,7 +187,7 @@ export function buildPages() {
   const noindex = process.env.INDEX !== "1";
   const index = `${head({ title, desc, noindex })}
 <script type="application/ld+json">${ld()}</script>
-</head><body>${header()}<main id="main">${hero()}${collections()}${heritage()}${signature()}${arrivals()}${why()}${offers()}${gallery()}${experiences()}${showroom()}</main>${footer()}</body></html>`;
-  const nf = `${head({ title: "Page not found | JAUHARI Jewellery", desc, path: "/404", noindex: true })}</head><body class="nf">${header()}<main id="main" class="sec sec--emerald nf__m"><div class="wrap"><p class="eyebrow eyebrow--gold">404</p><h1 class="h2">This page is still being crafted</h1><p class="lead">The full JAUHARI website is on its way.</p><a class="btn btn--gold" href="/">Back to home</a></div></main>${footer()}</body></html>`;
+</head><body>${header()}<main id="main">${hero()}${marquee()}${collections()}${heritage()}${signature()}${arrivals()}${why()}${offers()}${gallery()}${experiences()}${showroom()}</main>${footer()}</body></html>`;
+  const nf = `${head({ title: "Page not found | JAUHARI Jewellery", desc, path: "/404", noindex: true })}</head><body class="nf">${header()}<main id="main" class="sec sec--onyx nf__m"><div class="wrap"><p class="eyebrow">404</p><h1 class="h2">This page is still being crafted</h1><p class="lead">The full JAUHARI website is on its way.</p><a class="btn btn--rose" href="/">Back to home</a></div></main>${footer()}</body></html>`;
   return [["index.html", index], ["404.html", nf]];
 }

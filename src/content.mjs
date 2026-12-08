@@ -64,12 +64,12 @@ export const SIGNATURE = [
 ];
 // Section E — SAMPLE designs (illustrative only; not actual stock). Admin uploads real designs in phase 2.
 export const NEW_ARRIVALS = [
-  { id: "SAMPLE-01", name: "Pearl-drop chandelier earrings", cat: "Traditional Jewellery", img: "na-01" },
-  { id: "SAMPLE-02", name: "Crescent chandbali earrings", cat: "Diamond Jewellery", img: "na-02" },
-  { id: "SAMPLE-03", name: "Pendant necklace with drops", cat: "Gold Jewellery", img: "na-03" },
-  { id: "SAMPLE-04", name: "Gem-set hansli necklace", cat: "Bridal Jewellery", img: "na-04" },
-  { id: "SAMPLE-05", name: "Ribbed gold kada", cat: "Men’s Jewellery", img: "na-05" },
-  { id: "SAMPLE-06", name: "Twisted gold rings", cat: "Everyday Jewellery", img: "na-06" },
+  { id: "SAMPLE-01", name: "Pear-cut solitaire ring", cat: "Diamond Jewellery", img: "na-01" },
+  { id: "SAMPLE-02", name: "Fine gold chain necklace", cat: "Everyday Jewellery", img: "na-02" },
+  { id: "SAMPLE-03", name: "Diamond & emerald necklace set", cat: "Bridal Jewellery", img: "na-03" },
+  { id: "SAMPLE-04", name: "Gem-set gold bangles", cat: "Gold Jewellery", img: "na-04" },
+  { id: "SAMPLE-05", name: "Ruby & diamond cocktail ring", cat: "Precious Stone Jewellery", img: "na-05" },
+  { id: "SAMPLE-06", name: "Sculpted gold hoops", cat: "Contemporary Jewellery", img: "na-06" },
 ];
 // Section F — wording from the brief.
 export const WHY = [
@@ -85,4 +85,4 @@ export const WHY = [
 export const OFFERS = [];
 export const GOLD_RATES = { updated: null, rates: [["24K", null], ["22K", null], ["18K", null]] };
 export const APPOINTMENT_TYPES = ["Bridal consultation", "Family jewellery shopping appointment", "Diamond jewellery consultation", "Custom jewellery consultation", "General showroom visit"];
-export const GALLERY_TEASER = ["sig-royal-bridal", "col-precious", "sig-hyderabadi", "col-gold", "sig-diamond"];
+export const GALLERY_TEASER = ["gal-1", "gal-3", "gal-2", "gal-4", "gal-5"];
