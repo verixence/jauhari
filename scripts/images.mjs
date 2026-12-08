@@ -27,9 +27,10 @@ for (const [slug, [idx, ar, pos]] of Object.entries(MAP)) {
   // largest crop of the requested aspect
   let cw = meta.width, ch = Math.round(cw / ar);
   if (ch > meta.height) { ch = meta.height; cw = Math.round(ch * ar); }
-  const widths = [720, 1440].map((w) => Math.min(w, cw)).filter((w, i, a) => a.indexOf(w) === i);
+  const widths = [400, 720, 1440].map((w) => Math.min(w, cw)).filter((w, i, a) => a.indexOf(w) === i);
   for (const w of widths) {
     const h = Math.round(w / ar);
+    if (fs.existsSync(path.join(out, `${slug}-${w}.webp`)) && fs.existsSync(path.join(out, `${slug}-${w}.avif`))) continue;
     const base = sharp(src).resize(w, h, { fit: "cover", position: pos }).modulate({ saturation: 1.02 });
     await base.clone().avif({ quality: 52, effort: 6 }).toFile(path.join(out, `${slug}-${w}.avif`));
     await base.clone().webp({ quality: 74, effort: 6 }).toFile(path.join(out, `${slug}-${w}.webp`));

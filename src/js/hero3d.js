@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-export function initHero({ canvas, stage, reduced, poster, onFirstFrame, onLost }) {
+export async function initHero({ canvas, stage, reduced, poster, onFirstFrame, onLost }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: !!poster });
   const mobile = matchMedia("(max-width: 899px)").matches;
   renderer.setPixelRatio(poster ? 1 : Math.min(devicePixelRatio || 1, mobile ? 1.6 : 1.8));
@@ -111,6 +111,8 @@ export function initHero({ canvas, stage, reduced, poster, onFirstFrame, onLost 
     base = { x: (cx - 0.5) * vw, y: (0.5 - cy) * vh, s: Math.min(sr.width / W * vw, sr.height / H * vh) / 2.9 };
   };
   layout();
+  applyIntro();
+  try { await renderer.compileAsync(scene, camera); } catch {}
   const ro = new ResizeObserver(layout); ro.observe(canvas); ro.observe(stage);
 
   let raf = 0, last = performance.now(), running = false, first = true, dead = false;

@@ -106,11 +106,11 @@ const glOK = () => { if (Q.has("nogl")) return false; try { const c = document.c
 let hero = null;
 async function boot3d(cv) {
   const { initHero } = await import("./hero3d.js");
-  hero = initHero({
+  hero = await initHero({
     canvas: cv, stage, reduced: RM, poster: POSTER,
     onFirstFrame: () => { D.classList.add("gl-on"); if (POSTER) window.__posterReady = true; },
     onLost: () => {
-      D.classList.remove("gl-on"); hero = null;
+      D.classList.remove("gl-on"); D.classList.add("gl-lost"); hero = null;
       cv.addEventListener("webglcontextrestored", () => { const n = cv.cloneNode(); cv.replaceWith(n); boot3d(n); }, { once: true });
     },
   });
@@ -123,7 +123,8 @@ async function boot3d(cv) {
   } else hero.kick();
 }
 if (!LITE && glOK()) {
-  const go = () => boot3d(canvas).catch(() => D.classList.remove("gl-on"));
-  if (POSTER) go(); else if (document.readyState === "complete") setTimeout(go, 60); else addEventListener("load", () => setTimeout(go, 60), { once: true });
-} else D.classList.add("gl-off");
+  const go = () => boot3d(canvas).catch(() => { D.classList.remove("gl-on"); D.classList.add("gl-lost"); });
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 120));
+  if (POSTER) go(); else if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
+} else D.classList.add("gl-off", "gl-lost");
 if (POSTER) D.classList.add("poster-mode");

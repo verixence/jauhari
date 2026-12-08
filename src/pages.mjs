@@ -30,7 +30,7 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/gilda-display-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/figtree-wght.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{},q=location.search,l=/[?&]lite=1/.test(q)||!!c.saveData||/(^|-)2g$/.test(c.effectiveType||"")||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(/[?&]lite=0/.test(q))l=false;var r=matchMedia("(prefers-reduced-motion: reduce)").matches;d.className+=" js"+(l?" lite":"")+(r?" rm":"")+(!l&&!r&&!/poster/.test(q)?" pre":"")})()</script>
+<script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{},q=location.search,l=/[?&]lite=1/.test(q)||!!c.saveData||/(^|-)2g$/.test(c.effectiveType||"")||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(/[?&]lite=0/.test(q))l=false;var r=matchMedia("(prefers-reduced-motion: reduce)").matches;var g=!l&&!/[?&]nogl/.test(q);d.className+=" js"+(l?" lite":"")+(r?" rm":"")+(g?" glw":"")+(!l&&!r&&!/poster/.test(q)?" pre":"")})()</script>
 <link rel="stylesheet" href="/assets/css/site.css?v=__V__">
 <script type="module" src="/assets/js/site.js?v=__V__"></script>`;
 const ld = () => JSON.stringify({
@@ -45,7 +45,7 @@ const ld = () => JSON.stringify({
 function header() {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="hdr" data-hdr><div class="hdr__in">
-<a class="logo" href="#top" aria-label="JAUHARI — home">${mark}<span class="logo__t"><b>JAUHARI</b><i>Crafted Just For You</i></span></a>
+<a class="logo" href="#top">${mark}<span class="logo__t"><b>JAUHARI</b><i>Crafted Just For You</i></span></a>
 <nav class="hdr__nav" aria-label="Primary">${NAV.filter((n) => ["Collections", "Bridal Jewellery", "New Arrivals", "Visit Our Showroom"].includes(n.label)).map((n) => `<a href="${n.href}" data-page="${n.page}">${n.label.replace("Visit Our ", "")}</a>`).join("")}</nav>
 <div class="hdr__act"><a class="icbtn" href="tel:${BIZ.tel}" aria-label="Call ${BIZ.mobile}" data-track="call">${ico.call}</a>
 <a class="btn btn--sm btn--gold hdr__wa" href="${waLink(WA.general)}" target="_blank" rel="noopener" data-track="whatsapp">${ico.wa}<span>Enquire</span></a>
@@ -75,7 +75,7 @@ function hero() {
 function collections() {
   return `<section class="sec sec--ivory" id="collections" aria-labelledby="col-t"><div class="wrap">
 <div class="sec__head"><p class="eyebrow">Explore our collections</p><h2 id="col-t" class="h2" data-split>Jewellery for every story you carry</h2><p class="lead" data-fade>From heirloom bridal sets to light everyday pieces — browse by collection and enquire about any design that speaks to you.</p></div>
-<ul class="cols" role="list">${COLLECTIONS.map((c, i) => `<li class="colc" data-card style="--i:${i}"><a href="${waLink(WA.general + "\n\nInterested in: " + c.name)}" target="_blank" rel="noopener" data-page="/collections/${c.k}" data-track="whatsapp" aria-label="${esc(c.name)} — enquire on WhatsApp"><div class="colc__img" data-imgrev>${pic(c.img, c.name + " — sample image", "(min-width: 1200px) 19vw, (min-width: 760px) 31vw, 46vw")}${SAMPLE}</div><div class="colc__b"><h3>${c.name}</h3><p>${c.line}</p><span class="colc__go">Enquire ${ico.arrow}</span></div></a></li>`).join("")}</ul>
+<ul class="cols" role="list">${COLLECTIONS.map((c, i) => `<li class="colc" data-card style="--i:${i}"><a href="${waLink(WA.general + "\n\nInterested in: " + c.name)}" target="_blank" rel="noopener" data-page="/collections/${c.k}" data-track="whatsapp"><div class="colc__img" data-imgrev>${pic(c.img, c.name + " — sample image", "(min-width: 1200px) 19vw, (min-width: 760px) 31vw, 46vw")}${SAMPLE}</div><div class="colc__b"><h3>${c.name}</h3><p>${c.line}</p><span class="colc__go">Enquire<span class="sr"> about ${c.name} on WhatsApp</span> ${ico.arrow}</span></div></a></li>`).join("")}</ul>
 <p class="fine" data-fade>Sample images are illustrative designs only and do not represent actual available stock. Categories will be activated based on showroom inventory.</p>
 </div></section>`;
 }
@@ -103,7 +103,7 @@ function arrivals() {
 <div class="nac__act"><button class="btn btn--sm btn--line-dk" type="button" data-view="${p.id}">View Details</button><a class="btn btn--sm btn--gold" href="${waLink(WA.product(p.name, p.id, SITE + "/#new-arrivals"))}" target="_blank" rel="noopener" data-track="quotation" data-page="/quote?design=${p.id}">Request Quotation</a><a class="icbtn icbtn--wa" href="${waLink(WA.product(p.name, p.id, SITE + "/#new-arrivals"))}" target="_blank" rel="noopener" aria-label="WhatsApp enquiry for ${esc(p.name)}" data-track="whatsapp">${ico.wa}</a></div></div></li>`).join("")}</ul></div>
 <p class="fine">Sample designs shown for layout only. Weight, purity and pricing are shared only when confirmed by the showroom.</p>
 </div>
-<dialog class="dlg" data-dlg aria-labelledby="dlg-t"><div class="dlg__in"><button class="dlg__x" type="button" data-dlg-close aria-label="Close">×</button><div class="dlg__img" data-dlg-img></div><div class="dlg__b"><p class="nac__meta" data-dlg-meta></p><h3 id="dlg-t" data-dlg-t></h3><dl class="spec"><div><dt>Metal &amp; purity</dt><dd>Shared on confirmation</dd></div><div><dt>Weight</dt><dd>Shared on confirmation</dd></div><div><dt>Price</dt><dd>Price on request</dd></div></dl><p class="fine">Illustrative sample design — not actual available stock.</p><div class="nac__act"><a class="btn btn--gold" data-dlg-wa target="_blank" rel="noopener" data-track="quotation">${ico.wa}<span>Request Quotation</span></a><a class="btn btn--line-dk" href="#showroom" data-dlg-close>Book a Visit</a></div></div></div></dialog>
+<dialog class="dlg" data-dlg aria-labelledby="dlg-t"><div class="dlg__in"><button class="dlg__x" type="button" data-dlg-close aria-label="Close">×</button><div class="dlg__img" data-dlg-img></div><div class="dlg__b"><p class="nac__meta" data-dlg-meta></p><h3 id="dlg-t" data-dlg-t></h3><dl class="spec"><div><dt>Metal &amp; purity</dt><dd>Shared on confirmation</dd></div><div><dt>Weight</dt><dd>Shared on confirmation</dd></div><div><dt>Price</dt><dd>Price on request</dd></div></dl><p class="fine">Illustrative sample design — not actual available stock.</p><div class="nac__act"><a class="btn btn--gold" href="#new-arrivals" data-dlg-wa target="_blank" rel="noopener" data-track="quotation">${ico.wa}<span>Request Quotation</span></a><a class="btn btn--line-dk" href="#showroom" data-dlg-close>Book a Visit</a></div></div></div></dialog>
 <script type="application/json" id="na-data">${JSON.stringify(NEW_ARRIVALS.map((p) => ({ ...p, wa: waLink(WA.product(p.name, p.id, SITE + "/#new-arrivals")), src: `/media/img/${p.img}-${MAN[p.img].widths.at(-1)}.webp` })))}</script>
 </section>`;
 }
@@ -159,7 +159,7 @@ function showroom() {
 }
 function footer() {
   return `<footer class="ftr" id="contact"><div class="wrap">
-<div class="ftr__top"><a class="logo logo--lg" href="#top" aria-label="JAUHARI — back to top">${mark}<span class="logo__t"><b>JAUHARI</b><i>Crafted Just For You</i></span></a><p class="ftr__lead">A luxury jewellery showroom in Tolichowki, Hyderabad — gold, diamond, platinum, precious stone and bridal jewellery.</p></div>
+<div class="ftr__top"><a class="logo logo--lg" href="#top">${mark}<span class="logo__t"><b>JAUHARI</b><i>Crafted Just For You</i></span></a><p class="ftr__lead">A luxury jewellery showroom in Tolichowki, Hyderabad — gold, diamond, platinum, precious stone and bridal jewellery.</p></div>
 <div class="ftr__grid">
 <div><h2 class="ftr__h">Contact us</h2><ul class="ftr__l"><li><a href="tel:${BIZ.tel}" data-track="call">${BIZ.mobile}</a></li><li><a href="tel:${BIZ.landlineTel}" data-track="call">${BIZ.landline}</a></li><li><a href="mailto:${BIZ.email}">${BIZ.email}</a></li><li><a href="${waLink(WA.custom)}" target="_blank" rel="noopener" data-track="whatsapp">Custom jewellery enquiry</a></li></ul></div>
 <div><h2 class="ftr__h">Showroom</h2><p>${BIZ.address} ${TC}</p><p>Hours: ${TC}</p></div>

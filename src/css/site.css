@@ -29,7 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .gold-t{background:linear-gradient(100deg,#f6e3a6 0%,#d8ae55 35%,#fff0c0 52%,#c9973c 70%,#f0d48a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 7s ease-in-out infinite}
 @keyframes sheen{50%{background-position:100% 0}}
 .rm .gold-t{animation:none}
-.tc{display:inline-block;font:600 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border:1px dashed currentColor;border-radius:99px;color:var(--gold-600);vertical-align:middle;white-space:nowrap;margin-left:4px}
+.tc{display:inline-block;font:600 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border:1px dashed currentColor;border-radius:99px;color:var(--gold-700);vertical-align:middle;white-space:nowrap;margin-left:4px}
 .chip-sample{position:absolute;left:10px;top:10px;z-index:2;font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;background:rgba(14,12,9,.62);color:var(--gold-200);padding:6px 8px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
 .rate .chip-sample{position:static;background:var(--em-800)}
 /* buttons */
@@ -107,6 +107,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hero__poster{width:min(100%,46svh,440px);aspect-ratio:1;transition:opacity 1s ease}
 .hero__poster img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
 .gl-on .hero__poster{opacity:0}
+.glw:not(.rm):not(.gl-lost) .hero__poster{visibility:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero__copy{max-width:640px;position:relative}
 .hero__t{font-size:clamp(40px,8.6vw,92px);line-height:1.02;margin-bottom:20px}
 .hero__t .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
