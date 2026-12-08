@@ -79,7 +79,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (min-width:640px){.hdr__wa{display:inline-flex}}
 @media (max-width:380px){.logo__t i{display:none}.menubtn em{display:none}.menubtn{width:44px}}
 /* menu overlay */
-.menu{position:fixed;inset:0;z-index:45;background:radial-gradient(120% 80% at 80% 10%,#0c4a3a 0%,var(--em-900) 45%,var(--em-950) 100%);color:var(--ivory);clip-path:inset(0 0 100% 0);transition:clip-path .7s var(--ease);overflow-y:auto;overscroll-behavior:contain}
+.menu{position:fixed;inset:0;z-index:45;background:radial-gradient(120% 80% at 80% 10%,#0c4a3a 0%,var(--em-900) 45%,var(--em-950) 100%);color:var(--ivory);clip-path:inset(0 0 100% 0);transition:clip-path .7s var(--ease);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .menu.is-open{clip-path:inset(0 0 0 0)}
 .menu__in{min-height:100%;display:grid;gap:40px;padding:calc(var(--hdr) + var(--st) + 24px) calc(var(--pad) + var(--sr)) calc(40px + var(--sb)) calc(var(--pad) + var(--sl));position:relative;max-width:1440px;margin:0 auto;align-content:center}
 .menu .jaali{position:absolute;right:-60px;bottom:-60px;width:420px;height:420px;color:var(--gold);opacity:.1;pointer-events:none}
@@ -155,10 +155,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .colc a:hover .colc__go svg{transform:translateX(5px)}
 @media (min-width:1200px){.cols+.fine{margin-top:68px}}
 /* heritage */
-.heritage__grid{display:grid;gap:56px;align-items:center}
+.heritage{overflow:clip}.heritage__grid{display:grid;gap:56px;align-items:center}
 @media (min-width:900px){.heritage__grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(60px,8vw,120px)}}
 .heritage__time{position:relative;display:grid;justify-items:start;gap:0;padding:40px 0 40px 8px}
-.heritage__time .jaali{position:absolute;inset:-20px auto -20px 40%;width:300px;height:auto;color:var(--gold-600);opacity:.18;z-index:0}
+.heritage__time .jaali{position:absolute;inset:-20px 0 -20px auto;width:min(300px,60%);height:auto;color:var(--gold-600);opacity:.18;z-index:0}
 .tl__y{position:relative;z-index:1}
 .tl__y b{display:block;font:400 clamp(72px,11vw,150px)/.9 var(--serif);background:linear-gradient(180deg,#d8b260,#8f6a22);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tl__y span{font:600 12px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-700)}
