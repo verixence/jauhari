@@ -25,6 +25,10 @@
       "destination": "/api/index?r=sitemap"
     },
     {
+      "source": "/",
+      "destination": "/api/index?r=page&p=/"
+    },
+    {
       "source": "/:path*",
       "destination": "/api/index?r=page&p=/:path*"
     }
