@@ -5,18 +5,20 @@ import * as esbuild from "esbuild";
 import sharp from "sharp";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 process.chdir(root);
-const { SITE } = await import("./content.mjs");
-const { buildPages } = await import("./pages.mjs");
+const { SITE } = await import("./lib/seed.mjs");
 fs.rmSync("assets", { recursive: true, force: true });
 fs.mkdirSync("assets/fonts", { recursive: true });
 fs.copyFileSync("node_modules/@fontsource/italiana/files/italiana-latin-400-normal.woff2", "assets/fonts/italiana-400.woff2");
 fs.copyFileSync("node_modules/@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2", "assets/fonts/urbanist-wght.woff2");
 await esbuild.build({ entryPoints: { site: "src/js/site.js" }, bundle: true, splitting: true, format: "esm", minify: true, target: ["es2020", "safari15"], outdir: "assets/js", chunkNames: "c-[hash]", legalComments: "none", logLevel: "warning" });
 await esbuild.build({ entryPoints: { site: "src/css/site.css" }, bundle: true, minify: true, outdir: "assets/css", external: ["/assets/*"], logLevel: "warning", target: ["safari15", "chrome100"] });
-const V = crypto.createHash("md5").update(fs.readFileSync("assets/js/site.js")).update(fs.readFileSync("assets/css/site.css")).digest("hex").slice(0, 8);
-for (const [file, html] of buildPages()) fs.writeFileSync(file, html.replaceAll("__V__", V));
-const today = new Date().toISOString().slice(0, 10);
-fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><priority>1.0</priority></url>\n</urlset>\n`);
+await esbuild.build({ entryPoints: { admin: "src/admin/admin.js" }, bundle: true, format: "esm", minify: true, target: ["es2020", "safari15"], outdir: "assets/admin", define: { "process.env.SITE_URL": JSON.stringify(SITE) }, legalComments: "none", logLevel: "warning" });
+await esbuild.build({ entryPoints: { admin: "src/admin/admin.css" }, bundle: true, minify: true, outdir: "assets/admin", logLevel: "warning", target: ["safari15", "chrome100"] });
+const V = crypto.createHash("md5").update(fs.readFileSync("assets/js/site.js")).update(fs.readFileSync("assets/css/site.css")).update(fs.readFileSync("assets/admin/admin.js")).update(fs.readFileSync("assets/admin/admin.css")).digest("hex").slice(0, 8);
+fs.writeFileSync("admin.html", fs.readFileSync("src/admin/admin.html", "utf8").replaceAll("__V__", V));
+// all public pages are rendered by the single API function (so admin edits go live without a rebuild)
+for (const f of ["index.html", "404.html", "sitemap.xml"]) fs.rmSync(f, { force: true });
+await esbuild.build({ entryPoints: ["src/api/main.mjs"], outfile: "api/index.js", bundle: true, platform: "node", format: "esm", target: "node20", minify: true, keepNames: true, define: { "process.env.ASSET_V": JSON.stringify(V) }, banner: { js: "// Built from src/api/main.mjs by src/build.mjs — do not edit.\nimport { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" }, legalComments: "none", logLevel: "warning" });
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 // brand mark (original): faceted gem outline in rose gold on onyx
 const mark = (s) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${s}" height="${s}"><rect width="40" height="40" rx="8" fill="#0b0a0d"/><path d="M8 15 14 7h12l6 8-12 18Z" fill="none" stroke="#e3a48f" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 15h24M14 7l6 26 6-26M17 15l3-8 3 8" fill="none" stroke="#e3a48f" stroke-width="1.1" stroke-linejoin="round"/></svg>`;

@@ -1,6 +1,6 @@
 // QA: WebKit iPhone (360/375/390/430 × 844/640) overflow + real sideways-scroll test; Chromium desktop functional checks; fallbacks.
 import { webkit, chromium, devices } from "playwright";
-const base = process.argv[2] || "http://localhost:4788";
+const base = process.argv[2] || "http://localhost:4790";
 let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 const scrollThrough = async (p) => { const H = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < H; y += 700) { await p.evaluate((v) => window.scrollTo(0, v), y); await p.waitForTimeout(60); } await p.waitForTimeout(500); };
 
@@ -53,9 +53,8 @@ for (const w of [360, 375, 390, 430]) for (const h of [844, 640]) {
     await p.click("[data-menu-btn]"); await p.waitForTimeout(800);
     const mo = await p.evaluate(() => { const m = document.querySelector("[data-menu]"); return !m.hidden && m.getBoundingClientRect().width <= document.documentElement.clientWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth; });
     ok(mo, "webkit menu opens without overflow");
-    await p.click('[data-menu] a[href="#showroom"]'); await p.waitForTimeout(1500);
-    const y = await p.evaluate(() => document.querySelector("#showroom").getBoundingClientRect().top);
-    ok(Math.abs(y) < 200, `menu link scrolls to #showroom (top ${Math.round(y)})`);
+    await Promise.all([p.waitForURL(/visit-our-showroom/), p.click('[data-menu] a[href="/visit-our-showroom"]')]);
+    ok(new URL(p.url()).pathname === "/visit-our-showroom", "menu link opens Visit Our Showroom page");
     const fab = await p.evaluate(() => { const r = document.querySelector(".fab").getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight; });
     ok(fab, "floating WhatsApp button inside viewport");
   }
@@ -72,24 +71,14 @@ const cr = await chromium.launch();
     const a = [...document.querySelectorAll("a")];
     const nav = [...document.querySelectorAll("[data-menu] nav a")].map((x) => x.getAttribute("href"));
     const credit = document.querySelector(".credit a");
-    return { navOk: nav.every((h) => h === "#top" || document.querySelector(h)), navN: nav.length, wa: a.filter((x) => x.href.startsWith("https://wa.me/917674843137")).length, tel: a.filter((x) => x.href === "tel:+917674843137").length, mail: a.some((x) => x.href === "mailto:azamjewellerspvt.ltd@gmail.com"), credit: credit && { t: credit.closest(".credit").textContent.trim(), href: credit.href, target: credit.target, rel: credit.rel }, h1: document.querySelectorAll("h1").length, sample: document.querySelectorAll(".chip-sample").length, imgs: document.querySelectorAll("main img").length, noAlt: [...document.querySelectorAll("img")].filter((i) => !i.hasAttribute("alt")).length, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+    return { navOk: nav.every((h) => h.startsWith("/")), navN: nav.length, wa: a.filter((x) => x.href.startsWith("https://wa.me/917674843137")).length, tel: a.filter((x) => x.href === "tel:+917674843137").length, mail: a.some((x) => x.href === "mailto:azamjewellerspvt.ltd@gmail.com"), credit: credit && { t: credit.closest(".credit").textContent.trim(), href: credit.href, target: credit.target, rel: credit.rel }, h1: document.querySelectorAll("h1").length, sample: document.querySelectorAll(".chip-sample").length, imgs: document.querySelectorAll("main img").length, noAlt: [...document.querySelectorAll("img")].filter((i) => !i.hasAttribute("alt")).length, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
   });
-  ok(info.navOk && info.navN === 10, `desktop: all 10 nav items resolve to sections`);
-  ok(info.wa >= 15 && info.tel >= 3 && info.mail, `desktop: WhatsApp links ${info.wa}, call links ${info.tel}, email link`);
+  ok(info.navOk && info.navN === 10, `desktop: all 10 nav items link to pages`);
+  ok(info.wa >= 8 && info.tel >= 3 && info.mail, `desktop: WhatsApp links ${info.wa}, call links ${info.tel}, email link`);
   ok(info.credit && info.credit.t === "Website & Digital Business Support by Amersphere" && info.credit.href === "https://amersphere.com/" && info.credit.target === "_blank" && info.credit.rel === "noopener", "desktop: Amersphere credit " + JSON.stringify(info.credit));
   ok(info.h1 === 1 && info.noAlt === 0 && info.sw <= info.cw, `desktop: 1 h1, alts ok, no overflow (${info.sw}/${info.cw}), ${info.sample} sample labels`);
   await scrollThrough(p);
-  await p.locator("[data-view]").first().scrollIntoViewIfNeeded(); await p.locator("[data-view]").first().click(); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.querySelector("[data-dlg]").open && document.querySelector("[data-dlg-wa]").href.includes("SAMPLE-01")), "desktop: View Details dialog opens with quotation link");
-  await p.keyboard.press("Escape");
-  await p.locator("[data-book] button[type=submit]").click();
-  ok(await p.evaluate(() => document.querySelector("[data-book-err]").textContent.length > 0), "booking form: validation message when empty");
-  await p.fill("[data-book] [name=name]", "Test Visitor"); await p.fill("[data-book] [name=phone]", "9876543210");
-  await p.fill("[data-book] [name=date]", new Date(Date.now() + 86400e3 * 3).toISOString().slice(0, 10)); await p.selectOption("[data-book] [name=time]", "Evening");
-  await p.evaluate(() => { window.open = (u) => { window.__u = u; }; });
-  await p.locator("[data-book] button[type=submit]").click();
-  const pu = decodeURIComponent(await p.evaluate(() => window.__u || ""));
-  ok(/wa\.me|whatsapp/.test(pu) && pu.includes("Test Visitor") && pu.includes("Kindly confirm my appointment"), "booking form: opens WhatsApp with Showroom Appointment template");
+  ok(await p.evaluate(() => [...document.querySelectorAll("#new-arrivals a")].some((x) => x.getAttribute("href") === "/designs/SAMPLE-01") && [...document.querySelectorAll("#new-arrivals a")].some((x) => x.getAttribute("href") === "/request-quotation?design=SAMPLE-01")), "desktop: new arrivals link to design page and quotation form");
   await p.click("[data-map-load]"); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !!document.querySelector("[data-map] iframe")), "map facade loads Google Maps iframe on click");
   ok(errs.filter((e) => !/maps|google|ERR_|net::/.test(e)).length === 0, "desktop: no JS errors " + errs.slice(0, 2).join(" | "));

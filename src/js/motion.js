@@ -17,7 +17,7 @@ export function initMotion(S) {
   gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   D.classList.add("anim");
   // hero: copy and rail drift away, photograph parallaxes slower than the page
-  gsap.timeline({ scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: true } })
+  if ($("[data-hero]")) gsap.timeline({ scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: true } })
     .to("[data-hmw]", { yPercent: 14, ease: "none" }, 0)
     .to(".hero__in", { y: -70, autoAlpha: 0, ease: "power1.in" }, 0)
     .to(".hero__rail", { autoAlpha: 0, ease: "none", duration: 0.5 }, 0);
@@ -27,6 +27,7 @@ export function initMotion(S) {
   ScrollTrigger.batch("[data-card]", { start: "top 92%", once: true, onEnter: (els) => gsap.from(els, { y: 40, autoAlpha: 0, duration: 1, ease: "power3.out", stagger: 0.07 }) });
   // 3D collection carousel (CSS 3D cylinder driven by scroll)
   const ring = $("[data-car-ring]"), cards = $$("[data-cc]"), prog = $("[data-car-prog]");
+  if (ring && cards.length) {
   const N = cards.length, step = 360 / N, car = { r: 0 };
   const paintCar = () => {
     ring.style.transform = `translateZ(calc(var(--rad) * -1)) rotateY(${car.r}deg)`;
@@ -35,8 +36,9 @@ export function initMotion(S) {
   gsap.to(car, { r: -step * (N - 1), ease: "none", onUpdate: paintCar, scrollTrigger: { trigger: "[data-car]", start: "top top", end: "bottom bottom", scrub: 0.8, onUpdate: (st) => (prog.style.transform = `scaleX(${st.progress})`) } });
   paintCar();
   gsap.fromTo("[data-car-stage]", { rotateX: 14, y: 80, autoAlpha: 0 }, { rotateX: 0, y: 0, autoAlpha: 1, ease: "power2.out", scrollTrigger: { trigger: "[data-car]", start: "top 80%", end: "top top", scrub: true } });
+  }
   // cinematic heritage reveal
-  gsap.timeline({ scrollTrigger: { trigger: "[data-rev]", start: "top top", end: "bottom bottom", scrub: 0.6 } })
+  if ($("[data-rev]")) gsap.timeline({ scrollTrigger: { trigger: "[data-rev]", start: "top top", end: "bottom bottom", scrub: 0.6 } })
     .fromTo("[data-rev-media]", { clipPath: "inset(22% 28% 22% 28% round 240px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "power2.inOut", duration: 0.45 }, 0)
     .fromTo("[data-rev-media] img", { scale: 1.35 }, { scale: 1, ease: "none", duration: 1 }, 0)
     .fromTo("[data-rev-y1]", { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 0.9, scale: 1, duration: 0.15 }, 0.05)
@@ -48,7 +50,7 @@ export function initMotion(S) {
   $$("[data-dc]").forEach((dc) => {
     const card = $(".dc__card", dc), img = $(".dc__img .pic img", dc);
     gsap.fromTo(card, { rotateX: 16, y: 90, autoAlpha: 0 }, { rotateX: 0, y: 0, autoAlpha: 1, ease: "power3.out", duration: 1.3, scrollTrigger: { trigger: dc, start: "top 92%", once: true } });
-    gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: dc, start: "top bottom", end: "bottom top", scrub: true } });
+    if (img) gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: dc, start: "top bottom", end: "bottom top", scrub: true } });
     if (FINE) {
       dc.addEventListener("pointermove", (e) => { const r = dc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(10px)`; });
       dc.addEventListener("pointerleave", () => (card.style.transform = ""));
@@ -58,7 +60,9 @@ export function initMotion(S) {
   const nacs = $$("[data-nac] .nac__img"); let vel = 0, skewed = false;
   lenis.on("scroll", (l) => { vel = l.velocity; });
   gsap.ticker.add(() => { vel *= 0.9; const v = Math.max(-12, Math.min(12, vel * 0.6)); if (Math.abs(v) > 0.05) { skewed = true; nacs.forEach((n) => (n.style.transform = `perspective(900px) rotateY(${v}deg)`)); } else if (skewed) { skewed = false; nacs.forEach((n) => (n.style.transform = "")); } });
+  // inner page hero: photograph drifts slower than the page
+  if ($(".phero")) gsap.timeline({ scrollTrigger: { trigger: ".phero", start: "top top", end: "bottom top", scrub: true } }).to(".phero__media", { yPercent: 12, ease: "none" }, 0).to(".phero__in", { y: -50, autoAlpha: 0.2, ease: "none" }, 0);
   // gallery parallax
-  $$("[data-par]").forEach((el) => gsap.to(el, { yPercent: +el.dataset.par * -100, ease: "none", scrollTrigger: { trigger: ".gal", start: "top bottom", end: "bottom top", scrub: true } }));
+  $$("[data-par]").forEach((el) => gsap.to(el, { yPercent: +el.dataset.par * -100, ease: "none", scrollTrigger: { trigger: el.closest(".gal") || el, start: "top bottom", end: "bottom top", scrub: true } }));
   ScrollTrigger.refresh();
 }

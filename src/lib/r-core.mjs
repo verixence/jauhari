@@ -89,8 +89,7 @@ const navActive = (href) => (href === "/" ? X.path === "/" : X.path === href || 
 export function header() {
   const bar = C().hero.bar;
   return `<a class="skip" href="#main">Skip to content</a>
-${bar?.active && bar.text ? `<div class="pbar">${bar.link ? `<a href="${esc(bar.link)}">${esc(bar.text)} ${ico.arrow}</a>` : `<span>${esc(bar.text)}</span>`}</div>` : ""}
-<header class="hdr" data-hdr><div class="hdr__in">
+<header class="hdr" data-hdr>${bar?.active && bar.text ? `<div class="pbar">${bar.link ? `<a href="${esc(bar.link)}">${esc(bar.text)} ${ico.arrow}</a>` : `<span>${esc(bar.text)}</span>`}</div>` : ""}<div class="hdr__in">
 <a class="logo" href="/" aria-label="JAUHARI Jewellery — home">${mark}<span class="logo__t"><b>JAUHARI</b><i>Crafted Just For You</i></span></a>
 <nav class="hdr__nav" aria-label="Primary">${NAV.filter((n) => ["Collections", "Bridal Jewellery", "New Arrivals", "Visit Our Showroom"].includes(n.label)).map((n) => `<a href="${n.href}"${navActive(n.href) ? ' aria-current="page"' : ""}>${n.label.replace("Visit Our ", "")}</a>`).join("")}</nav>
 <div class="hdr__act"><a class="icbtn" href="tel:${tel(S().mobile)}" aria-label="Call ${esc(S().mobile)}" data-track="call">${ico.call}</a>

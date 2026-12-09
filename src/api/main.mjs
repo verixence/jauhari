@@ -76,7 +76,7 @@ async function submit(kind, req, res) {
   await writeJSON(`leads/${id}.json`, lead);
   const C = await getContent();
   const lines = kind === "booking" ? WA.showroom(name, f.date, f.time, `${f.type}${f.req ? " – " + f.req : ""}`) + `\n\nReference: ${id}`
-    : kind === "quote" ? `Hello Jauhari Jewellery, I have submitted a quotation request on your website.\n\nReference: ${id}\nName: ${name}\nCategory: ${f.category}${f.design ? "\nDesign ID: " + f.design : ""}${f.budget ? "\nBudget: " + f.budget : ""}${f.occasion ? "\nOccasion: " + f.occasion : ""}\n\nKindly share the latest price, weight, purity, making charges and availability.`
+    : kind === "quote" ? `Hello Jauhari Jewellery, I have submitted a quotation request on your website.\n\nReference: ${id}\nName: ${name}\nCategory: ${C.collections.find((c) => c.key === f.category)?.name || f.category}${f.design ? "\nDesign ID: " + f.design : ""}${f.budget ? "\nBudget: " + f.budget : ""}${f.occasion ? "\nOccasion: " + f.occasion : ""}\n\nKindly share the latest price, weight, purity, making charges and availability.`
     : `Hello Jauhari Jewellery, I sent a message on your website (Reference: ${id}).\n\n${f.req}`;
   return json(res, 200, { ok: true, id, wa: waLink(C.settings.whatsapp, lines) });
 }
@@ -125,6 +125,7 @@ async function admin(r, req, res, url) {
       return json(res, 200, { ok: true, content: await saveContent(C) });
     }
     case "admin/upload": {
+      if (req.method === "DELETE") { if (!can(ses.role, "content") && !can(ses.role, "testimonials")) return json(res, 403, { error: "forbidden" }); const n = s(q.img, 80).replace(/^u:/, ""); if (!/^[a-z0-9]{6,40}\.(webp|jpg|png|gif)$/.test(n)) return json(res, 400, { error: "bad name" }); await delPaths(["pub/" + n]); return json(res, 200, { ok: true }); }
       if (req.method !== "POST") break;
       if (!can(ses.role, "content") && !can(ses.role, "testimonials")) return json(res, 403, { error: "Your role cannot do this." });
       const b = await body(req); const d = decodeFile(b, 4e6);
