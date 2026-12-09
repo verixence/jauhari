@@ -45,6 +45,15 @@ Every photo was checked on its Pexels page (marked "Free") before use. The [Pexe
 | gal-3 | Diamonds On Dark Surface | The Glorious Studio | https://www.pexels.com/photo/5442447/ |
 | gal-4 | Elegant Gold and Diamond Rings in Minimalist Setting | Jana Kukebal | https://www.pexels.com/photo/30541179/ |
 | gal-5 | Close Up Photo of a Ring on Person's Finger | Connor Scott McManus | https://www.pexels.com/photo/11794324/ |
+| gx-bangles-red | Close-Up Photograph of Bridal Jewelry | star photography | https://www.pexels.com/photo/9808451/ |
+| gx-ringbox | Engagement Ring in Box | Eugenia Remark | https://www.pexels.com/photo/14558444/ |
+| gx-chain | Gold Necklace on White Textile | Harper Sunday | https://www.pexels.com/photo/9482097/ |
+| gx-charms | Elegant Gold Necklace with Gemstone Charms | Laura Oliveira | https://www.pexels.com/photo/34444128/ |
+| gx-woven | Close-up of Intricately Woven Golden Bangles | Ateeb Ali | https://www.pexels.com/photo/40315331/ |
+| gx-jhumka | Elegant Gold Jhumka Earrings on White Fabric | Arun Kumar | https://www.pexels.com/photo/29415954/ |
+| gx-goldset | Elegant Gold Jewelry Set with Necklace and Earrings | Yusuf Çelik | https://www.pexels.com/photo/29502924/ |
+| gx-tassel | Luxury Jewelry on Black Background | cottonbro studio | https://www.pexels.com/photo/10293692/ |
+| gx-bridalbox | Elegant Bridal Jewelry Set in Ahmedabad | Fahad Puthawala | https://www.pexels.com/photo/32077588/ |
 
 Originals (2400–3600 px JPEGs) are kept outside the repository in `../stock2/orig/` and `../stock3/orig/`; the site serves resized AVIF/WebP copies from `media/`. Hero phone crops (3:4) are cut from the same originals.
 
