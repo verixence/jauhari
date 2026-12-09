@@ -1,19 +1,19 @@
-# Image & asset credits — JAUHARI homepage
+# Image & asset credits — JAUHARI Jewellery website
 
-All photographs on this homepage are **sample images** (labelled "Sample image" on the site) used only until JAUHARI supplies its own product and showroom photography. None show JAUHARI products.
+All photographs on this site are **sample images** (labelled "Sample image") used only until JAUHARI supplies its own product and showroom photography. None show JAUHARI products. No photo shows an identifiable face, a brand or a watermark.
+
+Every photo was checked on its Pexels page (marked "Free") before use. The [Pexels License](https://www.pexels.com/license/) allows free commercial use and modification and does not require attribution; we credit photographers anyway.
 
 ## Hero slideshow — Pexels License
-
-Checked on each Pexels page ("Free") before use. The [Pexels License](https://www.pexels.com/license/) allows free commercial use and modification and does not require attribution; we credit photographers anyway. The 3D ring hero (and its HDRI and render) was removed.
 
 | Slide | Photo | Photographer | Source |
 |---|---|---|---|
 | 1 · Bridal Jewellery | Gold Wedding Rings | Romeo Delos Santos | https://www.pexels.com/photo/6522302/ |
-| 2 · Bridal Jewellery | Gold and Silver Necklace with Stones | Shaantanu Bhatt | https://www.pexels.com/photo/5043048/ |
-| 3 · Diamond Jewellery | Diamonds On Dark Surface | Glorious | https://www.pexels.com/photo/5442447/ |
-| 4 · Gold Jewellery | Intricate Gold Bangles on Dark Background | Kunal Lakhotia | https://www.pexels.com/photo/37485309/ |
+| 2 · Diamond Jewellery | Elegant Silver Jewelry Set on Black Background | Quang Viet Nguyen | https://www.pexels.com/photo/31459472/ |
+| 3 · Gifting Collections | Diamond Silver Necklace and Earrings in Black Box | Kagiso Mokalake | https://www.pexels.com/photo/7093174/ |
+| 4 · Bridal Jewellery | Diamond Jewelry Displayed with Mirrors | The Glorious Studio | https://www.pexels.com/photo/8656236/ |
 
-## Collections, signature, new arrivals, heritage, gallery — Pexels License
+## Page photographs — Pexels License
 
 | Slot | Photo | Photographer | Source |
 |---|---|---|---|
@@ -46,7 +46,9 @@ Checked on each Pexels page ("Free") before use. The [Pexels License](https://ww
 | gal-4 | Elegant Gold and Diamond Rings in Minimalist Setting | Jana Kukebal | https://www.pexels.com/photo/30541179/ |
 | gal-5 | Close Up Photo of a Ring on Person's Finger | Connor Scott McManus | https://www.pexels.com/photo/11794324/ |
 
-Originals (2400–3600 px JPEGs) are kept outside the repository in `../stock2/orig/` and `../stock3/orig/`; the site serves resized AVIF/WebP copies from `media/`. The hero phone crops (3:4) are cropped from the same originals.
+Originals (2400–3600 px JPEGs) are kept outside the repository in `../stock2/orig/` and `../stock3/orig/`; the site serves resized AVIF/WebP copies from `media/`. Hero phone crops (3:4) are cut from the same originals.
+
+Images uploaded later through the admin are the client's own and are not covered here.
 
 ## Icons, logo mark, facet motif
 

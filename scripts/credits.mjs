@@ -1,0 +1,10 @@
+// Regenerates CREDITS.md from media/credits.json (page images) and media/hero/credits.json (hero slides).
+import fs from "node:fs";
+const c = JSON.parse(fs.readFileSync("media/credits.json")), h = JSON.parse(fs.readFileSync("media/hero/credits.json"));
+const extra = fs.existsSync("media/credits-extra.json") ? JSON.parse(fs.readFileSync("media/credits-extra.json")) : [];
+let s = `# Image & asset credits — JAUHARI Jewellery website\n\nAll photographs on this site are **sample images** (labelled "Sample image") used only until JAUHARI supplies its own product and showroom photography. None show JAUHARI products. No photo shows an identifiable face, a brand or a watermark.\n\nEvery photo was checked on its Pexels page (marked "Free") before use. The [Pexels License](https://www.pexels.com/license/) allows free commercial use and modification and does not require attribution; we credit photographers anyway.\n\n## Hero slideshow — Pexels License\n\n| Slide | Photo | Photographer | Source |\n|---|---|---|---|\n`;
+for (const x of h) s += `| ${x.n} · ${x.label} | ${x.title} | ${x.author} | ${x.page} |\n`;
+s += `\n## Page photographs — Pexels License\n\n| Slot | Photo | Photographer | Source |\n|---|---|---|---|\n`;
+for (const x of [...c, ...extra]) s += `| ${x.slug} | ${String(x.title).replace(/\|/g, "/")} | ${x.author} | ${x.page} |\n`;
+s += `\nOriginals (2400–3600 px JPEGs) are kept outside the repository in \`../stock2/orig/\` and \`../stock3/orig/\`; the site serves resized AVIF/WebP copies from \`media/\`. Hero phone crops (3:4) are cut from the same originals.\n\nImages uploaded later through the admin are the client's own and are not covered here.\n\n## Icons, logo mark, facet motif\n\nThe faceted gem mark, facet motif and icons were created for this project. They are not JAUHARI's official logo, which is still to be supplied.\n\n## Fonts — SIL Open Font License 1.1\n\n- Italiana (display) — Santiago Orozco\n- Urbanist (UI/body) — Corey Hu\n`;
+fs.writeFileSync("CREDITS.md", s); console.log("credits", h.length + c.length + extra.length);
