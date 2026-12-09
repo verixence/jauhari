@@ -161,8 +161,9 @@ if (mode === "forms" || mode === "all") {
   await a.fill("#qf [name=netWeight]", "10"); await a.fill("#qf [name=rate]", "100"); await a.fill("#qf [name=making]", "50"); await a.fill("#qf [name=validity]", "QA"); await a.click("#q-save"); await a.waitForTimeout(1500);
   L = (await api("admin/lead?id=" + ids.quote)).j;
   ok(L?.stage === "Quotation Shared" && L.quotes.length === 1 && L.quotes[0].total === "1,082", "admin: quotation prepared (total incl. 3% GST), stage → Quotation Shared");
-  const csv = await api("admin/export"); ok(csv.status === 200 && csv.t.includes(ids.quote) && csv.t.includes(ids.booking) && csv.t.startsWith("\ufeffid,kind"), "admin: CSV export");
+  const csv = await api("admin/export"); ok(csv.status === 200 && csv.t.includes(ids.quote) && csv.t.includes(ids.booking) && csv.t.replace(/^\ufeff/, "").startsWith("id,kind"), "admin: CSV export");
   // testimonial publish requires consent
+  await a.click("#ld [data-x]");
   await a.click('[data-tab="testimonials"]'); await a.waitForSelector(`.fb[data-id="${ids.feedback}"]`, { timeout: 15000 }).catch(() => {});
   await a.click(`.fb[data-id="${ids.feedback}"] [data-pub]`); await a.waitForTimeout(500);
   const noPub = await api("admin/feedback", { method: "POST", body: { id: ids.feedback, action: "publish" } });

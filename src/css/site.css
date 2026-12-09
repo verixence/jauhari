@@ -597,3 +597,4 @@ body:has(.pbar){--bar:33px}
 .consent[hidden]{display:none}.consent p{margin:0;flex:1 1 260px}.consent a{color:var(--rose-l)}.consent div{display:flex;gap:8px}
 .exp .tst{text-align:left}
 .btn--ghost-dk{color:var(--rose-dd);text-decoration:underline;text-underline-offset:6px}
+.ftr{padding-bottom:calc(96px + var(--sb))}
