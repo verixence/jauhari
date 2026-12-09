@@ -50,7 +50,7 @@ function go(tab) {
   if (st.dirty && !confirm("You have unsaved changes. Leave this section?")) return;
   st.dirty = false; st.tab = tab; history.replaceState(null, "", "#" + tab);
   $$("#tabs [data-tab]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
-  const v = $("#view"); v.innerHTML = `<p class="muted">Loading…</p>`;
+  const old = $("#view"), v = old.cloneNode(false); old.replaceWith(v); v.innerHTML = `<p class="muted">Loading…</p>`; // fresh element: drops listeners of the previous tab
   ({ dash, leads, hero, goldRates, testimonials, settings, backup }[tab] || ((v) => listEditor(v, tab)))(v);
 }
 addEventListener("beforeunload", (e) => { if (st.dirty) { e.preventDefault(); e.returnValue = ""; } });
@@ -63,6 +63,7 @@ async function dash(v) {
   let L = [], F = [];
   if (can("leads")) { try { L = (await api("admin/leads")).leads; st.leads = L; } catch {} }
   if (can("testimonials")) { try { F = (await api("admin/feedback")).feedback.filter((f) => f.status === "pending"); } catch {} }
+  if (!v.isConnected) return;
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const due = L.filter((l) => l.followUp && l.followUp <= today && !["Purchase Completed", "Closed"].includes(l.stage));
   v.innerHTML = `<h1>Dashboard</h1><div class="kpis">${can("leads") ? `<div class="kpi"><b>${L.filter((l) => l.stage === "New Enquiry").length}</b><span>New enquiries</span></div><div class="kpi"><b>${due.length}</b><span>Follow-ups due</span></div><div class="kpi"><b>${L.length}</b><span>Total leads</span></div>` : ""}${can("testimonials") ? `<div class="kpi"><b>${F.length}</b><span>Feedback awaiting review</span></div>` : ""}<div class="kpi"><b>${st.C.products.length}</b><span>Designs</span></div><div class="kpi"><b>${st.C.offers.filter((o) => o.active).length}</b><span>Active offers</span></div></div>
@@ -77,7 +78,7 @@ async function leads(v) {
   v.innerHTML = `<div class="hrow"><h1>Leads</h1><div class="acts"><button class="b" id="csv" type="button">Export CSV</button><button class="b" id="rel" type="button">Refresh</button></div></div>
 <div class="filters"><input id="q" placeholder="Search name, phone, ID" aria-label="Search"><select id="fk" aria-label="Type"><option value="">All types</option>${Object.entries(KIND).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select><select id="fs" aria-label="Stage"><option value="">All stages</option>${STAGES.map((s) => `<option>${s}</option>`).join("")}</select></div>
 <div class="tblw"><table class="tbl"><thead><tr><th>ID</th><th>Received</th><th>Type</th><th>Name</th><th>Phone</th><th>Stage</th><th>Follow-up</th></tr></thead><tbody id="lb"></tbody></table></div><div id="ld"></div>`;
-  const load = async () => { st.leads = (await api("admin/leads")).leads; draw(); };
+  const load = async () => { const l = (await api("admin/leads")).leads; if (!v.isConnected) return; st.leads = l; draw(); };
   const draw = () => {
     const q = $("#q").value.toLowerCase(), k = $("#fk").value, s = $("#fs").value;
     const rows = st.leads.filter((l) => (!k || l.kind === k) && (!s || l.stage === s) && (!q || [l.id, l.name, l.phone, l.email].join(" ").toLowerCase().includes(q)));
@@ -91,8 +92,9 @@ async function leads(v) {
   await load();
 }
 async function openLead(id) {
-  const box = $("#ld"); if (!box) return;
+  if (!$("#ld")) return;
   const L = await api("admin/lead?id=" + encodeURIComponent(id));
+  const box = $("#ld"); if (!box) return;
   const F = [["Mobile", L.phone], ["WhatsApp", L.whatsapp], ["Email", L.email], ["Category", L.category], ["Design ref.", L.design], ["Budget", L.budget], ["Occasion", L.occasion], ["Required / preferred date", L.date], ["Preferred time", L.time], ["Appointment type", L.type], ["Requirement / message", L.req], ["Source", L.source], ["Page", L.page]].filter(([, x]) => x);
   const waNum = String(L.whatsapp || L.phone || "").replace(/\D/g, "").replace(/^(\d{10})$/, "91$1");
   box.innerHTML = `<div class="drawer" role="dialog" aria-modal="true" aria-label="Lead ${esc(L.id)}"><div class="drawer__in">
@@ -201,7 +203,7 @@ function goldRates(v) {
 }
 // ---------------- testimonials ----------------
 async function testimonials(v) {
-  const F = (await api("admin/feedback")).feedback; const T = structuredClone(st.C.testimonials);
+  const F = (await api("admin/feedback")).feedback; if (!v.isConnected) return; const T = structuredClone(st.C.testimonials);
   const draw = () => {
     v.innerHTML = `<h1>Testimonials</h1><p class="muted">Only genuine feedback with the customer’s consent can be published. Feedback from the website form includes the customer’s consent; you must also tick the confirmation before publishing.</p>
 <section class="card"><h2>Awaiting review (${F.filter((f) => f.status === "pending").length})</h2>${F.filter((f) => f.status === "pending").map((f) => `<article class="fb" data-id="${f.id}"><p><b>${esc(f.name)}</b> · ${esc(f.kind)} · ${ist(f.at)} · ${esc(f.contact)} · <span class="pill pill--s">${f.consent ? "Consent given on form" : "No consent"}</span></p><blockquote>${esc(f.text)}</blockquote>${f.photo ? `<p class="fb__ph" data-photo="${esc(f.photo)}">Loading photo…</p><label class="chk"><input type="checkbox" data-withphoto><span>Publish the photo too</span></label>` : ""}<label class="chk"><input type="checkbox" data-consent><span>I confirm this is genuine feedback and the customer consented to publication</span></label><div class="acts"><button class="b b--p" data-pub type="button">Publish</button><button class="b b--d" data-rej type="button">Reject &amp; delete</button></div></article>`).join("") || `<p class="muted">No new feedback.</p>`}</section>

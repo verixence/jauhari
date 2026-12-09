@@ -141,11 +141,14 @@ if (mode === "forms" || mode === "all") {
   // ---------------- admin (desktop Chromium) ----------------
   const actx = await cr.newContext({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
   const a = await actx.newPage(); const aerr = []; a.on("pageerror", (e) => aerr.push(String(e)));
+  a.setDefaultTimeout(20000);
   const api = (path, opts = {}) => a.evaluate(async ([path, opts]) => { const r = await fetch("/api/" + path, { method: opts.method || "GET", headers: { "X-Requested-With": "jh", "Content-Type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {} return { status: r.status, j, t }; }, [path, opts]);
   await a.goto(base + "/admin", { waitUntil: "load" });
+  let C;
+  try {
   ok(await a.evaluate(() => document.querySelector('meta[name=robots]').content.includes("noindex")), "admin: noindex");
   const unauth = await api("admin/leads"); ok(unauth.status === 401, "admin API refuses requests without a session (401)");
-  await a.fill("#lf [name=pin]", "000000"); await a.click("#lf button"); await a.waitForTimeout(800);
+  await a.fill("#lf [name=pin]", "000000"); await a.click("#lf button"); await a.waitForFunction(() => document.querySelector("#lerr")?.textContent.length > 0, null, { timeout: 15000 }).catch(() => {});
   ok(/attempt/i.test(await a.textContent("#lerr")), "admin: wrong PIN rejected with attempts-left message");
   await a.fill("#lf [name=pin]", P.management); await a.click("#lf button"); await a.waitForSelector("#tabs", { timeout: 15000 });
   const ck = (await actx.cookies()).find((c) => c.name === "jh_s");
@@ -169,7 +172,7 @@ if (mode === "forms" || mode === "all") {
   const noPub = await api("admin/feedback", { method: "POST", body: { id: ids.feedback, action: "publish" } });
   ok(noPub.status === 400 && /consent/i.test(noPub.j?.error), "admin: publishing blocked until the consent box is ticked");
   await a.check(`.fb[data-id="${ids.feedback}"] [data-consent]`); await a.check(`.fb[data-id="${ids.feedback}"] [data-withphoto]`); await a.click(`.fb[data-id="${ids.feedback}"] [data-pub]`); await a.waitForTimeout(2500);
-  let C = (await api("admin/content")).j; const T = C.testimonials.find((t) => t.id === ids.feedback); created.testimonial = T; if (T?.photo) created.pub.push(T.photo);
+  C = (await api("admin/content")).j; const T = C.testimonials.find((t) => t.id === ids.feedback); created.testimonial = T; if (T?.photo) created.pub.push(T.photo);
   const tp = await (await actx.newPage()); await tp.goto(base + "/testimonials?" + bust(), { waitUntil: "load" });
   ok(T?.published && T.consent && (await tp.content()).includes("Automated QA feedback"), "admin: testimonial published with consent and photo, visible on /testimonials");
   // product with uploaded image
@@ -193,10 +196,17 @@ if (mode === "forms" || mode === "all") {
   const spam = await a.evaluate(async () => (await fetch("/api/contact", { method: "POST", headers: { "X-Requested-With": "jh", "Content-Type": "application/json" }, body: JSON.stringify({ name: "Bot", phone: "9000000000", message: "hi there", el: 100 }) })).status);
   ok(spam === 400, "spam protection: instant (bot-speed) submissions refused");
   ok(aerr.length === 0, "admin: no JS errors " + aerr.slice(0, 2).join("|"));
-  // ---------------- cleanup ----------------
+  } catch (e) { ok(false, "admin flow error: " + String(e.message || e).split("\n")[0]); }
+  // ---------------- cleanup (always runs; also removes leftovers from interrupted runs) ----------------
+  const login = await api("admin/login", { method: "POST", body: { pin: P.management } });
   C = (await api("admin/content")).j;
-  await api("admin/content", { method: "PUT", body: { section: "products", value: C.products.filter((x) => x.id !== created.product) } });
-  await api("admin/content", { method: "PUT", body: { section: "testimonials", value: C.testimonials.filter((x) => x.id !== ids.feedback) } });
+  for (const l of (await api("admin/leads")).j.leads.filter((l) => /QA Test/.test(l.name))) await api("admin/lead?id=" + l.id, { method: "DELETE" });
+  for (const f of (await api("admin/feedback")).j.feedback.filter((f) => f.name === "QA Tester")) await api("admin/feedback", { method: "POST", body: { id: f.id, action: "reject" } });
+  for (const t of C.testimonials.filter((x) => /Automated QA/.test(x.text))) if (t.photo && !created.pub.includes(t.photo)) created.pub.push(t.photo);
+  for (const x of C.products.filter((x) => /^QA-TEST/.test(x.id))) for (const im of x.images || []) if (String(im).startsWith("u:") && !created.pub.includes(im)) created.pub.push(im);
+  await api("admin/content", { method: "PUT", body: { section: "products", value: C.products.filter((x) => !/^QA-TEST/.test(x.id)) } });
+  await api("admin/content", { method: "PUT", body: { section: "testimonials", value: C.testimonials.filter((x) => !/Automated QA/.test(x.text)) } });
+  if (C.goldRates.show === false) await api("admin/content", { method: "PUT", body: { section: "goldRates", value: { ...C.goldRates, show: true } } });
   for (const img of created.pub) await api("admin/upload?img=" + encodeURIComponent(img), { method: "DELETE" });
   for (const k of ["quote", "booking", "contact"]) if (ids[k]) await api("admin/lead?id=" + ids[k], { method: "DELETE" });
   if (ids.feedback) await api("admin/feedback", { method: "POST", body: { id: ids.feedback, action: "reject" } });
