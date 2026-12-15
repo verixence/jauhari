@@ -203,7 +203,7 @@ export default async function handler(req, res) {
       const q = Object.fromEntries([...url.searchParams].filter(([k]) => k !== "r" && k !== "p").map(([k, v]) => [k, String(v).slice(0, 80)]));
       const preview = q.preview === "1" ? readSession(req) : null;
       const out = renderPage(await getContent(), p, q, { admin: preview });
-      return send(res, out.status, req.method === "HEAD" ? "" : out.html, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": preview ? "private, no-store" : out.status === 200 ? "public, max-age=0, s-maxage=60, stale-while-revalidate=86400" : "public, max-age=0, s-maxage=30" });
+      return send(res, out.status, req.method === "HEAD" ? "" : out.html, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": preview ? "private, no-store" : out.status === 200 ? "public, max-age=0, s-maxage=60, stale-while-revalidate=86400" : "public, max-age=0, s-maxage=30" , ...(preview ? {} : { "CDN-Cache-Control": out.status === 200 ? "public, s-maxage=60, stale-while-revalidate=86400" : "public, s-maxage=30" }) });
     }
     if (r === "sitemap") return send(res, 200, sitemap(await getContent()), { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=0, s-maxage=3600" });
     if (r === "u") {
