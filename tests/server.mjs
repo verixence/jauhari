@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 process.chdir(root);
+process.env.STORE = process.env.STORE || "fs"; // local dev/tests default to filesystem storage
 const { default: handler } = await import("../api/index.js");
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".txt": "text/plain", ".avif": "image/avif", ".webp": "image/webp", ".json": "application/json" };
 const port = +process.env.PORT || 4788;

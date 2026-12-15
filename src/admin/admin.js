@@ -39,8 +39,8 @@ function login(msg = "") {
 const TABS = [["dash", "Dashboard", null], ["leads", "Leads", "leads"], ["hero", "Hero & banner", "content"], ["products", "Designs", "content"], ["collections", "Collections", "content"], ["signature", "Signature", "content"], ["gallery", "Gallery", "content"], ["offers", "Offers", "content"], ["goldRates", "Gold rates", "content"], ["testimonials", "Testimonials", "testimonials"], ["settings", "Settings", "settings"], ["backup", "Backup", "backup"]];
 const can = (p) => !p || st.me.perms.includes(p);
 async function boot() {
-  try { st.me = await api("admin/me"); } catch (e) { if (e.message !== "auth") login(); return; }
-  st.C = await api("admin/content");
+  try { st.me = await api("admin/me"); } catch (e) { if (e.message !== "auth") { if (e.status >= 500) { app.innerHTML = '<main class="login" role="alert"><p>Storage is temporarily unavailable. Your data is safe; please try again later.</p></main>'; return; } login(); } return; }
+  try { st.C = await api("admin/content"); } catch (e) { if (e.message === "auth") return; app.innerHTML = '<main class="login" role="alert"><p class="brand">JAUHARI <span>Admin</span></p><p>Storage is temporarily unavailable. Your data is safe; please try again later.</p><button type="button" class="btn" onclick="location.reload()">Try again</button></main>'; return; }
   app.innerHTML = `<header class="top"><p class="brand">JAUHARI <span>Admin</span></p><nav class="tabs" id="tabs">${TABS.filter((t) => can(t[2])).map(([k, l]) => `<button type="button" data-tab="${k}">${l}</button>`).join("")}</nav><div class="who"><span class="pill">${esc(st.me.role)}</span><a class="b b--s" href="/" target="_blank" rel="noopener">View site</a><button class="b b--s" id="out" type="button">Sign out</button></div></header><main class="main" id="view"></main>`;
   $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
   $("#out").addEventListener("click", async () => { await api("admin/logout", { method: "POST" }).catch(() => {}); login("Signed out."); });

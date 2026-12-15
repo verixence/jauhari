@@ -58,3 +58,54 @@ export async function saveContent(c) {
   cache = c; cacheAt = Date.now();
   return c;
 }
+
+// ---- lead index: one document per lead/feedback collection so admin lists cost 1 read instead of list() + N reads ----
+// Per-record files are still written (backwards compatible). Index updates use ETag ifMatch (weak "W/" prefix stripped).
+// If the index does not exist yet it is built once from the per-record files (lazy migration).
+const _FS = () => process.env.STORE === "fs";
+const _ROOT = () => path.resolve(process.env.STORE_DIR || ".data");
+async function readDoc(p) {
+  if (_FS()) { const f = path.join(_ROOT(), p); if (!fs.existsSync(f)) return { doc: null }; const buf = fs.readFileSync(f); return { doc: JSON.parse(buf.toString("utf8")), etag: String(fs.statSync(f).mtimeMs) + ":" + buf.length }; }
+  const r = await get(p, { access: "private", useCache: false }).catch((e) => { if (/not.?found|404/i.test(String(e?.message || e))) return null; throw e; });
+  if (!r || r.statusCode !== 200) return { doc: null };
+  const text = await new Response(r.stream).text();
+  return { doc: text ? JSON.parse(text) : null, etag: String(r.blob?.etag || "").replace(/^W\//, "") || undefined };
+}
+async function writeDoc(p, o, ifMatch) {
+  if (_FS()) {
+    const f = path.join(_ROOT(), p);
+    if (ifMatch) { const cur = fs.existsSync(f) ? String(fs.statSync(f).mtimeMs) + ":" + fs.statSync(f).size : null; if (cur !== ifMatch) { const e = new Error("precondition"); e.pre = true; throw e; } }
+    fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o)); return;
+  }
+  try { await put(p, JSON.stringify(o), { access: "private", allowOverwrite: true, addRandomSuffix: false, contentType: "application/json", cacheControlMaxAge: 60, ...(ifMatch ? { ifMatch } : {}) }); }
+  catch (e) { if (/precondition/i.test(e?.name + " " + e?.message)) e.pre = true; throw e; }
+}
+async function mutateDoc(p, fn) {
+  for (let i = 0; i < 6; i++) {
+    const { doc, etag } = await readDoc(p);
+    const out = await fn(doc); if (out === undefined) return doc;
+    try { await writeDoc(p, out, etag); return out; }
+    catch (e) { if (!e.pre) throw e; await new Promise((s) => setTimeout(s, 60 + Math.random() * 180 * (i + 1))); }
+  }
+  throw new Error("Busy, please try again.");
+}
+const idxPath = (prefix) => "idx/" + prefix.replace(/\/$/, "") + ".json";
+async function scanColl(prefix) {
+  const bl = (await listPrefix(prefix)).filter((b) => b.pathname.endsWith(".json")); const out = [];
+  for (let i = 0; i < bl.length; i += 25) out.push(...(await Promise.all(bl.slice(i, i + 25).map((b) => readJSON(b.pathname, { fresh: true }).catch(() => null)))));
+  return out.filter(Boolean);
+}
+export async function leadIndex(prefix) {
+  const { doc } = await readDoc(idxPath(prefix));
+  if (doc && Array.isArray(doc.items)) return doc.items;
+  const items = await scanColl(prefix);
+  try { await writeDoc(idxPath(prefix), { v: 1, items, builtAt: Date.now() }); } catch (e) { console.error("[lead-index] could not save migrated index", prefix, e?.message || e); }
+  return items;
+}
+async function into(prefix, d) { return d && Array.isArray(d.items) ? d.items : await scanColl(prefix); }
+export async function leadIndexPut(prefix, item) {
+  await mutateDoc(idxPath(prefix), async (d) => ({ v: 1, items: [...(await into(prefix, d)).filter((x) => x.id !== item.id), item] }));
+}
+export async function leadIndexRemove(prefix, id) {
+  await mutateDoc(idxPath(prefix), async (d) => ({ v: 1, items: (await into(prefix, d)).filter((x) => x.id !== id) }));
+}

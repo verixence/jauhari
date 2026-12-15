@@ -1,6 +1,6 @@
 // The single serverless function: renders every HTML page and serves the public + admin JSON APIs.
 import crypto from "node:crypto";
-import { getContent, saveContent, readJSON, writeJSON, writeBuf, readBuf, readStream, listPrefix, delPaths } from "../lib/store.mjs";
+import { getContent, saveContent, readJSON, writeJSON, writeBuf, readBuf, readStream, listPrefix, delPaths, leadIndex, leadIndexPut, leadIndexRemove } from "../lib/store.mjs";
 import { attemptLogin, makeSession, readSession, cookieSet, cookieClear, can, ROLES } from "../lib/auth.mjs";
 import { renderPage, sitemap } from "../lib/render.mjs";
 import { STAGES, WA, waLink, SITE } from "../lib/seed.mjs";
@@ -66,6 +66,7 @@ async function submit(kind, req, res) {
     if (text.length < 10) return json(res, 400, { error: "Please write a little more about your experience.", field: "text" });
     if (b.consent !== "yes" && b.consent !== true) return json(res, 400, { error: "Please tick the consent box so we may publish your feedback.", field: "consent" });
     await writeJSON(`feedback/${id}.json`, { id, at, name, contact: s(b.contact, 120), kind: s(b.kind, 40), text, consent: true, consentAt: at, photo: files[0] || "", status: "pending" });
+    await leadIndexPut("feedback/", { id, at, name, contact: s(b.contact, 120), kind: s(b.kind, 40), text, consent: true, consentAt: at, photo: files[0] || "", status: "pending" }).catch((x) => console.error("[lead-index] feedback append failed", x?.message || x));
     return json(res, 200, { ok: true, id });
   }
   const f = { name, phone, whatsapp: s(b.whatsapp, 16), email: s(b.email, 120), category: s(b.category, 40), design: s(b.design, 40), budget: s(b.budget, 60), occasion: s(b.occasion, 40), date: s(b.date, 10), time: s(b.time, 40), type: s(b.type, 60), req: s(b.req || b.message, 1500), page: s(b.page, 200) };
@@ -74,6 +75,7 @@ async function submit(kind, req, res) {
   if (kind === "contact" && f.req.length < 5) return json(res, 400, { error: "Please enter your message.", field: "message" });
   const lead = { id, kind, source, createdAt: at, stage: STAGES[0], ...f, files, assigned: "", followUp: "", final: "", notes: [], quotes: [], history: [{ at, by: "website", stage: STAGES[0] }] };
   await writeJSON(`leads/${id}.json`, lead);
+  await leadIndexPut("leads/", lead).catch((x) => console.error("[lead-index] append failed", x?.message || x));
   const C = await getContent();
   const lines = kind === "booking" ? WA.showroom(name, f.date, f.time, `${f.type}${f.req ? " – " + f.req : ""}`) + `\n\nReference: ${id}`
     : kind === "quote" ? `Hello Jauhari Jewellery, I have submitted a quotation request on your website.\n\nReference: ${id}\nName: ${name}\nCategory: ${C.collections.find((c) => c.key === f.category)?.name || f.category}${f.design ? "\nDesign ID: " + f.design : ""}${f.budget ? "\nBudget: " + f.budget : ""}${f.occasion ? "\nOccasion: " + f.occasion : ""}\n\nKindly share the latest price, weight, purity, making charges and availability.`
@@ -82,12 +84,8 @@ async function submit(kind, req, res) {
 }
 // --- admin helpers ---
 const SECTIONS = { hero: "content", collections: "content", signature: "content", products: "content", gallery: "content", offers: "content", goldRates: "content", testimonials: "testimonials", settings: "settings" };
-async function allLeads() {
-  const bl = (await listPrefix("leads/")).filter((b) => b.pathname.endsWith(".json"));
-  const out = [];
-  for (let i = 0; i < bl.length; i += 25) out.push(...(await Promise.all(bl.slice(i, i + 25).map((b) => readJSON(b.pathname, { fresh: true }).catch(() => null)))));
-  return out.filter(Boolean).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-}
+async function allLeads() { return (await leadIndex("leads/")).filter(Boolean).sort((a, b) => b.createdAt.localeCompare(a.createdAt)); }
+
 const csvCell = (v) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 const ist = (iso) => (iso ? new Date(new Date(iso).getTime() + 5.5 * 3600e3).toISOString().replace("T", " ").slice(0, 16) + " IST" : "");
 async function admin(r, req, res, url) {
@@ -140,7 +138,7 @@ async function admin(r, req, res, url) {
       const id = s(q.id || "", 40); if (!/^J[QBCF]-\d{6}-[A-Z0-9]{5}$/.test(id)) return json(res, 400, { error: "bad id" });
       const p = `leads/${id}.json`; const L = await readJSON(p, { fresh: true }); if (!L) return json(res, 404, { error: "not found" });
       if (req.method === "GET") return json(res, 200, L);
-      if (req.method === "DELETE") { if (!need("delete")) return; await delPaths([p, ...(L.files || [])]); return json(res, 200, { ok: true }); }
+      if (req.method === "DELETE") { if (!need("delete")) return; await delPaths([p, ...(L.files || [])]); await leadIndexRemove("leads/", id); return json(res, 200, { ok: true }); }
       if (req.method !== "PATCH") break;
       const b = await body(req), at = new Date().toISOString(), by = ses.role;
       if (b.stage && b.stage !== L.stage) { if (!STAGES.includes(b.stage)) return json(res, 400, { error: "bad stage" }); L.stage = b.stage; L.history.push({ at, by, stage: b.stage }); }
@@ -149,6 +147,7 @@ async function admin(r, req, res, url) {
       if (b.quote && typeof b.quote === "object") { const qq = {}; for (const k of ["purity", "netWeight", "rate", "stone", "making", "other", "gst", "total", "validity", "terms", "design"]) qq[k] = s(b.quote[k], k === "terms" ? 1500 : 80); L.quotes.push({ at, by, ...qq }); L.history.push({ at, by, event: "Quotation prepared" }); }
       L.updatedAt = at;
       await writeJSON(p, L);
+      await leadIndexPut("leads/", L);
       return json(res, 200, L);
     }
     case "admin/file": {
@@ -166,10 +165,10 @@ async function admin(r, req, res, url) {
     }
     case "admin/feedback": {
       if (!need("testimonials")) return;
-      if (req.method === "GET") { const bl = (await listPrefix("feedback/")).filter((b) => b.pathname.endsWith(".json")); const list = (await Promise.all(bl.map((b) => readJSON(b.pathname, { fresh: true }).catch(() => null)))).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at)); return json(res, 200, { feedback: list }); }
+      if (req.method === "GET") { const list = (await leadIndex("feedback/")).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at)); return json(res, 200, { feedback: list }); }
       const b = await body(req); const id = s(b.id, 40); if (!/^JF-\d{6}-[A-Z0-9]{5}$/.test(id)) return json(res, 400, { error: "bad id" });
       const F = await readJSON(`feedback/${id}.json`, { fresh: true }); if (!F) return json(res, 404, { error: "not found" });
-      if (b.action === "reject") { await delPaths([`feedback/${id}.json`, ...(F.photo ? [F.photo] : [])]); return json(res, 200, { ok: true }); }
+      if (b.action === "reject") { await delPaths([`feedback/${id}.json`, ...(F.photo ? [F.photo] : [])]); await leadIndexRemove("feedback/", id); return json(res, 200, { ok: true }); }
       if (b.action !== "publish") break;
       if (!F.consent || b.consentChecked !== true) return json(res, 400, { error: "Publishing needs the customer’s consent — tick the consent checkbox first." });
       let photo = "";
@@ -177,7 +176,7 @@ async function admin(r, req, res, url) {
       const C = structuredClone(await getContent({ fresh: true }));
       C.testimonials = [{ id, name: s(b.name || F.name, 80), text: s(b.text || F.text, 1500), kind: F.kind, photo, video: "", consent: true, consentAt: F.consentAt, published: true, at: new Date().toISOString() }, ...C.testimonials.filter((t) => t.id !== id)];
       await saveContent(C);
-      F.status = "published"; await writeJSON(`feedback/${id}.json`, F);
+      F.status = "published"; await writeJSON(`feedback/${id}.json`, F); await leadIndexPut("feedback/", F);
       return json(res, 200, { ok: true });
     }
     case "admin/backup": {
@@ -189,8 +188,8 @@ async function admin(r, req, res, url) {
   return json(res, 404, { error: "not found" });
 }
 async function snapshot() {
-  const fb = (await listPrefix("feedback/")).filter((b) => b.pathname.endsWith(".json"));
-  return { at: new Date().toISOString(), content: await getContent({ fresh: true }), leads: await allLeads(), feedback: (await Promise.all(fb.map((b) => readJSON(b.pathname, { fresh: true }).catch(() => null)))).filter(Boolean), note: "Uploaded files stay in Blob storage under uploads/ and pub/." };
+
+  return { at: new Date().toISOString(), content: await getContent({ fresh: true }), leads: await allLeads(), feedback: (await leadIndex("feedback/")).filter(Boolean), note: "Uploaded files stay in Blob storage under uploads/ and pub/." };
 }
 // --- main ---
 export default async function handler(req, res) {
@@ -204,7 +203,7 @@ export default async function handler(req, res) {
       const q = Object.fromEntries([...url.searchParams].filter(([k]) => k !== "r" && k !== "p").map(([k, v]) => [k, String(v).slice(0, 80)]));
       const preview = q.preview === "1" ? readSession(req) : null;
       const out = renderPage(await getContent(), p, q, { admin: preview });
-      return send(res, out.status, req.method === "HEAD" ? "" : out.html, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": preview ? "private, no-store" : out.status === 200 ? "public, max-age=0, s-maxage=60, stale-while-revalidate=600" : "public, max-age=0, s-maxage=30" });
+      return send(res, out.status, req.method === "HEAD" ? "" : out.html, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": preview ? "private, no-store" : out.status === 200 ? "public, max-age=0, s-maxage=60, stale-while-revalidate=86400" : "public, max-age=0, s-maxage=30" });
     }
     if (r === "sitemap") return send(res, 200, sitemap(await getContent()), { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=0, s-maxage=3600" });
     if (r === "u") {

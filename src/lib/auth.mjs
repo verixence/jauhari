@@ -1,6 +1,5 @@
 // Admin auth: role PINs (scrypt hashes in env ADMIN_PINS), HMAC-signed httpOnly session cookie, lockout after failed attempts.
 import crypto from "node:crypto";
-import { readJSON, writeJSON } from "./store.mjs";
 const SECRET = () => process.env.SESSION_SECRET || (process.env.STORE === "fs" ? "local-dev-secret" : "");
 const COOKIE = "jh_s", TTL = 8 * 3600;
 export const ROLES = {
@@ -38,22 +37,27 @@ export function readSession(req) {
 export const cookieSet = (v, secure) => `${COOKIE}=${v}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${TTL}${secure ? "; Secure" : ""}`;
 export const cookieClear = (secure) => `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure ? "; Secure" : ""}`;
 // Lockout: 5 failures per IP within 15 min → 15 min lock; 25 failures site-wide within 1 h → 30 min lock.
+// Lockout counters live in memory per function instance (best-effort): no Blob reads/writes for attempts.
+// Trade-off: counters reset on cold starts and are not shared across instances; repeated failures also get an exponential delay.
+const ATTEMPTS = { ip: {}, g: { n: 0, t: 0, lock: 0 } };
+const delay = (n) => new Promise((r) => setTimeout(r, n >= 3 ? Math.min(4000, 250 * 2 ** (n - 3)) : 0));
 const ipKey = (ip) => crypto.createHash("sha256").update(String(ip) + SECRET()).digest("hex").slice(0, 16);
 export async function attemptLogin(pin, ip) {
   if (!SECRET()) return { ok: false, error: "not_configured", status: 503 };
   const now = Date.now(), k = ipKey(ip);
-  const db = (await readJSON("sec/attempts.json", { fresh: true }).catch(() => null)) || { ip: {}, g: { n: 0, t: now, lock: 0 } };
+  const db = ATTEMPTS;
   const a = db.ip[k] || { n: 0, t: now, lock: 0 };
   if (a.lock > now || db.g.lock > now) return { ok: false, error: "locked", retryAfter: Math.ceil((Math.max(a.lock, db.g.lock) - now) / 1000), status: 429 };
   const role = /^\d{6,12}$/.test(String(pin)) ? checkPin(pin) : null;
-  if (role) { delete db.ip[k]; await writeJSON("sec/attempts.json", db).catch(() => {}); return { ok: true, role }; }
+  if (role) { delete db.ip[k];  return { ok: true, role }; }
   if (now - a.t > 15 * 60e3) { a.n = 0; a.t = now; }
   if (now - db.g.t > 60 * 60e3) { db.g.n = 0; db.g.t = now; }
   a.n++; db.g.n++;
   if (a.n >= 5) a.lock = now + 15 * 60e3;
   if (db.g.n >= 25) db.g.lock = now + 30 * 60e3;
   db.ip[k] = a;
+  await delay(a.n);
   for (const [key, v] of Object.entries(db.ip)) if (now - v.t > 24 * 3600e3 && v.lock < now) delete db.ip[key];
-  await writeJSON("sec/attempts.json", db).catch(() => {});
+  
   return { ok: false, error: a.lock > now ? "locked" : "wrong_pin", left: Math.max(0, 5 - a.n), status: a.lock > now ? 429 : 401 };
 }
